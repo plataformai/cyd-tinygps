@@ -17,11 +17,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { useColors } from '@/hooks/useColors';
 import { BeeLineAndroid } from '@/modules/beeline-android';
-import { diagnosticTurn, getMapsNotificationText, makeNavigationCommand, parseMapsInstruction, type Turn } from '@/lib/navigation';
+import { makeNavigationCommand, parseMapsInstruction, type Turn } from '@/lib/navigation';
 import { makeSpeedCommand } from '@/lib/speed';
 import { gpsCourse, makeHeadingCommand, courseLabel, formatRemainingDistance } from '@/lib/heading';
 import { SPEED_TASK_NAME } from '@/lib/speed-task';
-import { MapsDiagnostic } from '@/components/MapsDiagnostic';
 
 function turnIcon(maneuver: Turn['maneuver']) {
   const icons: Record<Turn['maneuver'], keyof typeof MaterialCommunityIcons.glyphMap> = {
@@ -38,16 +37,13 @@ function turnIcon(maneuver: Turn['maneuver']) {
 
 export default function HomeScreen() {
   const colors = useColors();
-  const [showProtocol, setShowProtocol] = useState(false);
   const [connectionState, setConnectionState] = useState('disconnected');
   const [connectionMessage, setConnectionMessage] = useState('Desconectado');
   const [notificationEnabled, setNotificationEnabled] = useState(false);
   const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
   const [notificationStatus, setNotificationStatus] = useState('Ainda não recebi uma notificação do Google Maps.');
   const [mapsReadState, setMapsReadState] = useState<'waiting' | 'disabled' | 'missing' | 'unsupported' | 'ready' | 'error'>('waiting');
-  const [capturedNotificationText, setCapturedNotificationText] = useState('');
   const [operationError, setOperationError] = useState('');
-  const [sendingTest, setSendingTest] = useState(false);
   const [speedKmh, setSpeedKmh] = useState<number | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   const [remainingMeters, setRemainingMeters] = useState<number | null>(null);
@@ -58,7 +54,6 @@ export default function HomeScreen() {
   const lastSpeedFixAtRef = useRef(0);
   const lastCourseFixAtRef = useRef(0);
   const isConnected = connectionState === 'connected';
-  const message = makeNavigationCommand(diagnosticTurn, 1761600000000);
   const notificationNotParsed = mapsReadState === 'unsupported';
   const notificationNotReceived = mapsReadState === 'missing';
 
@@ -71,7 +66,6 @@ export default function HomeScreen() {
       setRemainingMeters(route && route.validUntil > Date.now() ? route.remainingMeters : null);
       if (!enabled) {
         lastNotificationRef.current = '';
-        setCapturedNotificationText('');
         setMapsReadState('disabled');
         setLiveTurn(null);
         setNotificationStatus('Ative o acesso às notificações para receber instruções.');
@@ -80,7 +74,6 @@ export default function HomeScreen() {
       const notification = await BeeLineAndroid.getLatestNotification();
       if (!notification) {
         lastNotificationRef.current = '';
-        setCapturedNotificationText('');
         setMapsReadState('missing');
         setLiveTurn(null);
         setNotificationStatus('Nenhuma notificação do Maps recebida. Com uma rota ativa, confira a central de notificações do celular.');
@@ -89,11 +82,11 @@ export default function HomeScreen() {
       const key = JSON.stringify([
         notification.postedAt, notification.title, notification.text,
         notification.bigText, notification.subText, notification.textLines,
+        notification.iconManeuver,
       ]);
       if (key === lastNotificationRef.current) return;
       lastNotificationRef.current = key;
       const parsed = parseMapsInstruction(notification);
-      setCapturedNotificationText(getMapsNotificationText(notification));
       setMapsReadState(parsed ? 'ready' : 'unsupported');
       setLiveTurn(parsed);
       setNotificationStatus(parsed
@@ -341,27 +334,6 @@ export default function HomeScreen() {
     }
   };
 
-  const sendDiagnostic = async () => {
-    if (!isConnected || !BeeLineAndroid.available) {
-      setOperationError('Conecte ao PetitGPS-ESP32 antes de enviar a instrução de teste.');
-      return;
-    }
-    setSendingTest(true);
-    setOperationError('');
-    try {
-      await BeeLineAndroid.writeCommand(makeNavigationCommand(diagnosticTurn));
-      await BeeLineAndroid.writeCommand(makeHeadingCommand(45));
-      await BeeLineAndroid.writeCommand(JSON.stringify({
-        type: 'route', valid: true, remainingMeters: 3900, ttlMs: 8000, diagnostic: true,
-      }));
-      setNotificationStatus('TESTE enviado: curva a 350 m, rumo 45° NE e destino a 3,9 km por até 8 segundos. Dados reais podem substituir o teste.');
-    } catch (error) {
-      setOperationError(error instanceof Error ? error.message : 'Falha ao enviar instrução de teste.');
-    } finally {
-      setSendingTest(false);
-    }
-  };
-
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <ScrollView
@@ -473,21 +445,9 @@ export default function HomeScreen() {
           </View>
         </View>
         <Text style={[styles.demoNote, { color: colors.mutedForeground }]}>
-          {notificationStatus}{!liveTurn ? ' Use “Enviar instrução de teste” para verificar a placa sem uma rota.' : ''}
+          {notificationStatus}
         </Text>
-        {!!capturedNotificationText && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => Alert.alert(
-              'Texto recebido do Maps',
-              `${capturedNotificationText.slice(0, 1200) || 'A notificação não contém texto nos campos acessíveis.'}\n\nPode conter nomes de vias ou destinos. As orientações são transmitidas por Bluetooth à sua ESP32; o app não envia esse conteúdo a um servidor.`,
-            )}
-          >
-            <Text style={[styles.notificationDetails, { color: colors.primary }]}>Ver texto recebido do Maps</Text>
-          </Pressable>
-        )}
 
-        <MapsDiagnostic />
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>PREPARAÇÃO</Text>
           <Text style={[styles.progressText, { color: colors.mutedForeground }]}>{notificationEnabled ? '1 DE 2 · ATIVO' : '1 DE 2'}</Text>
@@ -561,27 +521,6 @@ export default function HomeScreen() {
           <Feather name={notificationEnabled ? 'check' : 'chevron-right'} size={19} color={colors.mutedForeground} />
         </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
-          disabled={!isConnected || sendingTest}
-          onPress={() => void sendDiagnostic()}
-          style={({ pressed }) => [
-            styles.setupRow,
-            styles.protocolToggle,
-            { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed || !isConnected ? 0.55 : 1 },
-          ]}
-          testID="send-diagnostic"
-        >
-          <View style={[styles.setupIcon, { backgroundColor: colors.accent }]}>
-            <Feather name="activity" size={18} color={colors.accentForeground} />
-          </View>
-          <View style={styles.setupCopy}>
-            <Text style={[styles.setupTitle, { color: colors.foreground }]}>Enviar instrução de teste</Text>
-            <Text style={[styles.setupDetail, { color: colors.mutedForeground }]}>350 m · 45° NE · destino a 3,9 km</Text>
-          </View>
-          <Feather name="send" size={17} color={colors.mutedForeground} />
-        </Pressable>
-
         <View style={[styles.speedCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.speedReadout}>
             <View>
@@ -616,36 +555,6 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setShowProtocol((visible) => !visible)}
-          style={({ pressed }) => [
-            styles.setupRow,
-            styles.protocolToggle,
-            { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.72 : 1 },
-          ]}
-          testID="protocol-toggle"
-        >
-          <View style={[styles.setupIcon, { backgroundColor: colors.secondary }]}>
-            <Feather name="code" size={18} color={colors.secondaryForeground} />
-          </View>
-          <View style={styles.setupCopy}>
-            <Text style={[styles.setupTitle, { color: colors.foreground }]}>Protocolo BLE</Text>
-            <Text style={[styles.setupDetail, { color: colors.mutedForeground }]}>JSON por característica GATT</Text>
-          </View>
-          <Feather name={showProtocol ? 'chevron-up' : 'chevron-down'} size={19} color={colors.mutedForeground} />
-        </Pressable>
-
-        {showProtocol && (
-          <View style={[styles.protocolCard, { backgroundColor: colors.secondary }]}>
-            <Text style={[styles.protocolLabel, { color: colors.mutedForeground }]}>MENSAGEM DE EXEMPLO</Text>
-            <Text selectable style={[styles.code, { color: colors.secondaryForeground }]}>{message}</Text>
-            <Text style={[styles.protocolHint, { color: colors.mutedForeground }]}>
-              Serviço: 7b1e0001 · característica de escrita: 7b1e0002
-            </Text>
-          </View>
-        )}
 
         <View style={[styles.footer, { borderTopColor: colors.border }]}>
           <Feather name="shield" size={14} color={colors.mutedForeground} />
@@ -703,7 +612,6 @@ const styles = StyleSheet.create({
   roadRow: { minHeight: 52, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 17 },
   roadText: { flex: 1, fontSize: 12, fontFamily: 'Inter_500Medium' },
   demoNote: { fontSize: 11, lineHeight: 16, marginTop: 8, marginBottom: 24 },
-  notificationDetails: { fontSize: 12, lineHeight: 17, fontFamily: 'Inter_500Medium', textDecorationLine: 'underline', marginTop: -14, marginBottom: 24 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 9 },
   progressText: { fontSize: 10, fontFamily: 'Inter_500Medium', letterSpacing: 0.7 },
   setupRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 17, padding: 13, gap: 11 },
@@ -711,17 +619,12 @@ const styles = StyleSheet.create({
   setupCopy: { flex: 1, gap: 3 },
   setupTitle: { fontSize: 13, fontFamily: 'Inter_600SemiBold' },
   setupDetail: { fontSize: 11, lineHeight: 15, fontFamily: 'Inter_400Regular' },
-  protocolToggle: { marginTop: 8 },
   speedCard: { borderWidth: 1, borderRadius: 17, padding: 14, marginTop: 8 },
   speedReadout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   speedValue: { fontSize: 29, lineHeight: 35, fontFamily: 'Inter_700Bold', letterSpacing: -0.7, marginTop: 3 },
   speedUnit: { fontSize: 13, fontFamily: 'Inter_500Medium', letterSpacing: 0 },
   speedStatus: { fontSize: 11, lineHeight: 16, fontFamily: 'Inter_400Regular', marginTop: 6 },
   speedAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12, minHeight: 42, paddingHorizontal: 12, marginTop: 11 },
-  protocolCard: { borderRadius: 15, padding: 14, marginTop: 8 },
-  protocolLabel: { fontSize: 9, fontFamily: 'Inter_700Bold', letterSpacing: 1.1, marginBottom: 9 },
-  code: { fontSize: 11, lineHeight: 17, fontFamily: 'monospace' },
-  protocolHint: { fontSize: 10, lineHeight: 14, marginTop: 9, fontFamily: 'Inter_400Regular' },
   footer: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderTopWidth: 1, paddingTop: 14, marginTop: 20 },
   footerText: { flex: 1, fontSize: 10, lineHeight: 15, fontFamily: 'Inter_400Regular' },
 });

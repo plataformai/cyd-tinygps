@@ -42,6 +42,14 @@ export function getMapsNotificationText(notification: MapsNotification): string 
 }
 
 export function parseMapsInstruction(notification: MapsNotification): Turn | null {
+  const parsed = parseMapsTextInstruction(notification);
+  const icon = notification.iconManeuver;
+  if (!parsed || !icon || !['straight', 'left', 'right'].includes(icon)) return parsed;
+  // Keep road/distance parsing, but use the actual Maps arrow for the maneuver.
+  return { ...parsed, maneuver: icon, label: maneuverLabels[icon] };
+}
+
+function parseMapsTextInstruction(notification: MapsNotification): Turn | null {
   if (notification.packageName !== 'com.google.android.apps.maps') return null;
   const source = getMapsNotificationText(notification);
   if (!source) return null;
@@ -195,10 +203,3 @@ export function makeNavigationCommand(turn: Turn, timestamp = Date.now()): strin
   }
   return command;
 }
-
-export const diagnosticTurn: Turn = {
-  maneuver: 'slight_right',
-  label: 'Vire levemente à direita',
-  distanceMeters: 350,
-  road: 'Rua Haddock Lobo',
-};

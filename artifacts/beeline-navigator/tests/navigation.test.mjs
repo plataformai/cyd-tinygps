@@ -18,6 +18,26 @@ const notification = (fields = {}) => ({
   ...fields,
 });
 
+test('real icon maneuvers reach the existing firmware font protocol', () => {
+  for (const iconManeuver of ['straight', 'left', 'right']) {
+    const turn = parseMapsInstruction(notification({
+      title: '140 m', text: 'Av. Exemplo', subText: '13min · 3,9 km · Chegada: 15:09', iconManeuver,
+    }));
+    assert.equal(turn.maneuver, iconManeuver);
+    assert.equal(turn.distanceMeters, 140);
+    assert.equal(turn.road, 'Av. Exemplo');
+    assert.equal(JSON.parse(makeNavigationCommand(turn)).maneuver, iconManeuver);
+  }
+});
+
+test('initial arrow preserves missing distance and unknown icons never reuse a turn', () => {
+  const fields = { text: 'em direção a Rua Exemplo', subText: '5min · 1,3 km' };
+  const first = parseMapsInstruction(notification({ ...fields, iconManeuver: 'straight' }));
+  assert.equal(first.maneuver, 'straight');
+  assert.equal(first.distanceMeters, null);
+  assert.equal(parseMapsInstruction(notification({ ...fields, iconManeuver: null })).maneuver, 'text');
+});
+
 test('recognizes a Portuguese initial heading instruction', () => {
   const turn = parseMapsInstruction(notification({
     title: '200 m',

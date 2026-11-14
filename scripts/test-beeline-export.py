@@ -160,7 +160,15 @@ class StandaloneExportTests(unittest.TestCase):
         app = self.text("app/index.tsx")
         self.assertIn("addMapsNotificationListener", app)
         self.assertIn("Notificação do Maps não reconhecida", app)
-        self.assertIn("Ver texto recebido do Maps", app)
+        self.assertNotIn("Ver texto recebido do Maps", app)
+        self.assertNotIn("MapsDiagnostic", app)
+        self.assertNotIn("sendDiagnostic", app)
+        self.assertIn("notification.iconManeuver", app)
+        self.assertIn("MapsArrowRecognizer.recognize", service)
+        matcher = self.text(
+            "modules/beeline-android/android/src/main/java/expo/modules/beeline/ArrowMatcher.kt")
+        for maneuver in ("straight", "left", "right"):
+            self.assertIn('"' + maneuver + '" to', matcher)
 
     def test_android_and_eas_configuration(self):
         config = self.obj("app.json")["expo"]
