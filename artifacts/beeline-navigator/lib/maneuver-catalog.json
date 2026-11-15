@@ -1,0 +1,30 @@
+{
+  "consultedAt": "2026-11-15",
+  "references": {
+    "maneuvers": "https://developers.google.com/maps/documentation/navigation/android-sdk/reference/com/google/android/libraries/mapsplatform/turnbyturn/model/Maneuver",
+    "feed": "https://developers.google.com/maps/documentation/navigation/android-sdk/tbt-feed",
+    "steps": "https://developers.google.com/maps/documentation/navigation/android-sdk/reference/com/google/android/libraries/mapsplatform/turnbyturn/model/StepInfo"
+  },
+  "maneuvers": {
+    "straight": {"label": "Siga em frente", "glyph": "nav_direction_continue_straight", "confirmation": false},
+    "slight_left": {"label": "Siga levemente à esquerda", "glyph": "nav_direction_continue_slight_left", "confirmation": false},
+    "left": {"label": "Vire à esquerda", "glyph": "nav_direction_continue_left", "confirmation": false},
+    "slight_right": {"label": "Siga levemente à direita", "glyph": "nav_direction_continue_slight_right", "confirmation": false},
+    "right": {"label": "Vire à direita", "glyph": "nav_direction_continue_right", "confirmation": false},
+    "uturn": {"label": "Faça o retorno", "glyph": "nav_continue_uturn", "confirmation": false},
+    "depart": {"label": "Orientação inicial do Maps", "glyph": "nav_depart", "confirmation": false},
+    "depart_left": {"label": "Partida à esquerda", "glyph": "nav_depart_left", "confirmation": false},
+    "depart_right": {"label": "Partida à direita", "glyph": "nav_depart_right", "confirmation": false},
+    "destination": {"label": "Destino adiante", "glyph": "nav_direction_arrive", "confirmation": false},
+    "destination_left": {"label": "Destino à esquerda", "glyph": "nav_direction_arrive_leftpng", "confirmation": true},
+    "destination_right": {"label": "Destino à direita", "glyph": "nav_direction_arrive_right", "confirmation": true},
+    "fork_left": {"label": "Na bifurcação, siga à esquerda", "glyph": "nav_fork_slight_left", "confirmation": false},
+    "fork_right": {"label": "Na bifurcação, siga à direita", "glyph": "nav_fork_slight_right", "confirmation": false},
+    "fork_straight": {"label": "Na bifurcação, siga em frente", "glyph": "nav_fork_straight", "confirmation": false},
+    "fork_turn_left": {"label": "Na bifurcação, vire à esquerda", "glyph": "nav_fork_left", "confirmation": false},
+    "fork_turn_right": {"label": "Na bifurcação, vire à direita", "glyph": "nav_fork_right", "confirmation": false},
+    "merge_left": {"label": "Convergência à esquerda", "glyph": "nav_merge_left", "confirmation": true},
+    "merge_right": {"label": "Convergência à direita", "glyph": "nav_merge_right", "confirmation": true},
+    "merge": {"label": "Siga em frente na convergência", "glyph": null, "confirmation": false}
+  }
+}

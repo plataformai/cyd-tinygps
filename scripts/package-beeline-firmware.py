@@ -37,6 +37,9 @@ def main():
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, (FIRMWARE / name).read_bytes())
+        for path in sorted((ROOT / "docs/navigation").glob("*")):
+            if path.is_file():
+                archive.write(path, PACKAGE_ROOT + "/docs/navigation/" + path.name)
     print(f"Created {target.relative_to(ROOT)} ({target.stat().st_size:,} bytes)")
 
 

@@ -444,17 +444,23 @@ void drawSidePanel() {
 }
 
 int8_t maneuverIconIndex(const String& maneuver) {
-  if (maneuver == "straight") return 0;
-  if (maneuver == "slight_left") return 1;
-  if (maneuver == "left") return 2;
-  if (maneuver == "slight_right") return 3;
-  if (maneuver == "right") return 4;
-  if (maneuver == "uturn") return 5;
+  for (uint8_t i = 0; i < NavigationFont::kCount; ++i) {
+    if (maneuver == NavigationFont::kCommands[i]) return i;
+  }
   return -1;
 }
 
 void drawManeuverIcon(const String& maneuver) {
   const int8_t index = maneuverIconIndex(maneuver);
+  if (maneuver == "merge") {
+    // This font has no confirmed forward-convergence glyph. Do not substitute
+    // a fork (opposite topology) or silently lose the convergence information.
+    display.setTextDatum(MC_DATUM);
+    display.setTextColor(highlightColor());
+    display.drawString("SIGA NA", navigationWidth() / 2, Layout::ICON_CENTER_Y - 12, 2);
+    display.drawString("CONVERGENCIA", navigationWidth() / 2, Layout::ICON_CENTER_Y + 12, 2);
+    return;
+  }
   if (index < 0) {
     // A glyph named nav_invalid happens to be a straight arrow in this font.
     // Never use that drawing to suggest a direction for an unknown command.
@@ -465,6 +471,11 @@ void drawManeuverIcon(const String& maneuver) {
   }
   // Read a monochrome mask directly from flash; zero bits are transparent.
   // No framebuffer, filesystem, PNG decoder or runtime TTF engine is required.
+  if (NavigationFont::kHasSecondary[index]) display.drawBitmap(
+      (navigationWidth() - NavigationFont::kWidth) / 2,
+      Layout::ICON_CENTER_Y - NavigationFont::kHeight / 2,
+      NavigationFont::kSecondaryMasks[index], NavigationFont::kWidth, NavigationFont::kHeight,
+      COLOR_MUTED);
   display.drawBitmap(
       (navigationWidth() - NavigationFont::kWidth) / 2,
       Layout::ICON_CENTER_Y - NavigationFont::kHeight / 2,

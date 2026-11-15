@@ -19,7 +19,7 @@ object ArrowCaptureStore {
   private const val MAX_SAMPLES = 120
   private const val MAX_JSON_CHARS = 200_000
   const val EXPIRE_ACTION = "expo.modules.beeline.EXPIRE_ARROW_CAPTURE"
-  private val labels = setOf("straight", "slight_left", "left", "slight_right", "right", "uturn", "roundabout", "unknown")
+  private val labels = ManeuverCatalog.ids + setOf("roundabout", "unknown")
 
   @Synchronized
   private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

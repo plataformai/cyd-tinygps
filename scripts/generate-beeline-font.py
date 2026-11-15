@@ -5,6 +5,7 @@ Generation only: pip dependencies are listed in beeline-font-requirements.txt.
 The Arduino build needs neither Python nor a font filesystem/TTF interpreter.
 """
 import argparse
+import base64
 import csv
 import hashlib
 import io
@@ -22,14 +23,8 @@ FIRMWARE = ROOT / "artifacts/beeline-navigator/firmware"
 SOURCE = FIRMWARE / "font-source"
 SIZE = 96
 FONT_SIZE = 96
-ACTIVE = (
-    ("straight", "nav_direction_continue_straight"),
-    ("slight_left", "nav_direction_continue_slight_left"),
-    ("left", "nav_direction_continue_left"),
-    ("slight_right", "nav_direction_continue_slight_right"),
-    ("right", "nav_direction_continue_right"),
-    ("uturn", "nav_continue_uturn"),
-)
+CATALOG = json.loads((ROOT / "artifacts/beeline-navigator/lib/maneuver-catalog.json").read_text())
+ACTIVE = tuple((key, value["glyph"]) for key, value in CATALOG["maneuvers"].items())
 
 
 def load_source():
@@ -94,6 +89,34 @@ def packed_mask(mask):
     return bytes(data)
 
 
+def layers_for(icon):
+    """Render layers on the same canvas: independent cropping destroys junctions."""
+    prop = icon["properties"]
+    codes = prop.get("codes", [prop["code"]])
+    if len(codes) == 1:
+        return mask_for(codes[0]), Image.new("L", (SIZE, SIZE))
+    font = ImageFont.truetype(str(SOURCE / "gps-signs.ttf"), FONT_SIZE)
+    layers = []
+    union = Image.new("L", (FONT_SIZE * 3, FONT_SIZE * 3))
+    for code in codes:
+        layer = Image.new("L", union.size)
+        ImageDraw.Draw(layer).text((FONT_SIZE, FONT_SIZE), chr(code), font=font, fill=255)
+        union.paste(255, mask=layer)
+        layers.append(layer)
+    bounds = union.getbbox()
+    if bounds is None:
+        raise ValueError("Empty layered icon")
+    foreground, secondary = Image.new("L", (SIZE, SIZE)), Image.new("L", (SIZE, SIZE))
+    for i, layer in enumerate(layers):
+        glyph = layer.crop(bounds)
+        glyph.thumbnail((SIZE - 8, SIZE - 8), Image.Resampling.LANCZOS)
+        target = secondary if icon["icon"]["attrs"][i].get("fill") == "rgb(128, 128, 128)" else foreground
+        offset = ((SIZE - glyph.width) // 2, (SIZE - glyph.height) // 2)
+        # Union masks without clearing pixels from earlier layers.
+        target.paste(255, offset, glyph)
+    return tuple(layer.point(lambda value: 255 if value >= 128 else 0) for layer in (foreground, secondary))
+
+
 def make_outputs(selection):
     icons = {icon["properties"]["name"]: icon for icon in selection["icons"]}
     license_text = (FIRMWARE / "LICENSE-font.txt").read_text().strip()
@@ -107,27 +130,44 @@ def make_outputs(selection):
         "#pragma once", "#include <stdint.h>", "#include <pgmspace.h>",
         "namespace NavigationFont {",
         f"static constexpr int16_t kWidth = {SIZE}, kHeight = {SIZE};",
-        "static constexpr uint8_t kCount = 6;",
+        f"static constexpr uint8_t kCount = {len(ACTIVE)};",
         "static constexpr uint16_t kBytesPerIcon = kWidth * kHeight / 8;",
         "static const uint8_t kMasks[kCount][kBytesPerIcon] PROGMEM = {",
     ]
-    codes = []
+    codes, secondary_masks, previews = [], [], {}
     for command, name in ACTIVE:
-        prop = icons[name]["properties"]
-        if len(prop.get("codes", [prop["code"]])) != 1:
-            raise ValueError("Active maneuver unexpectedly needs multiple layers")
+        prop = icons[name]["properties"] if name else {"code": 0}
         code = prop["code"]
         codes.append(code)
-        data = packed_mask(mask_for(code))
-        if len(data) != SIZE * SIZE // 8 or not any(data):
+        fg, secondary = layers_for(icons[name]) if name else (Image.new("L", (SIZE, SIZE)), Image.new("L", (SIZE, SIZE)))
+        data = packed_mask(fg)
+        secondary_masks.append(packed_mask(secondary))
+        if len(data) != SIZE * SIZE // 8 or (name and not any(data)):
             raise ValueError("Invalid packed glyph")
+        if name:
+            image = Image.new("RGBA", (SIZE, SIZE))
+            image.paste("#858585", mask=secondary)
+            image.paste("#e9ad42", mask=fg)
+            stream = io.BytesIO()
+            image.save(stream, format="PNG")
+            previews[command] = "data:image/png;base64," + base64.b64encode(stream.getvalue()).decode()
         header.append(f"  {{ // {command}: U+{code:04X} {name}")
         for offset in range(0, len(data), 32):
             header.append("    " + ", ".join(f"0x{b:02X}" for b in data[offset:offset + 32]) + ",")
         header.append("  },")
-    header += ["};", "static constexpr uint16_t kCodepoints[kCount] = {" +
+    header += ["};", "static const uint8_t kSecondaryMasks[kCount][kBytesPerIcon] PROGMEM = {"]
+    for data in secondary_masks:
+        header.append("  {")
+        for offset in range(0, len(data), 32):
+            header.append("    " + ", ".join(f"0x{b:02X}" for b in data[offset:offset + 32]) + ",")
+        header.append("  },")
+    header += ["};", "static const char* const kCommands[kCount] = {" +
+               ", ".join(json.dumps(command) for command, _ in ACTIVE) + "};",
+               "static constexpr bool kHasSecondary[kCount] = {" +
+               ", ".join("true" if any(data) else "false" for data in secondary_masks) + "};",
+               "static constexpr uint16_t kCodepoints[kCount] = {" +
                ", ".join(f"0x{c:04X}" for c in codes) + "};",
-               'static_assert(sizeof(kMasks) == 6912, "Unexpected icon flash budget");',
+               f'static_assert(sizeof(kMasks) == {len(ACTIVE) * 1152}, "Unexpected icon flash budget");',
                "} // namespace NavigationFont", ""]
     csv_text = io.StringIO()
     writer = csv.writer(csv_text, lineterminator="\n")
@@ -145,6 +185,7 @@ def make_outputs(selection):
     return {
         FIRMWARE / "navigation-font.h": "\n".join(header),
         ROOT / "docs/firmware-font-codes.csv": csv_text.getvalue(),
+        ROOT / "artifacts/beeline-navigator/lib/maneuver-previews.json": json.dumps(previews, indent=2) + "\n",
     }
 
 
@@ -175,17 +216,20 @@ def preview(selection):
         draw.text((x + width // 2, y + 133), codes_label, font=label,
                   anchor="mt", fill="#aab1ba")
     sheet.save(out / "gps-signs-confirmados.png")
-    # The six masks below are exactly those packed into the firmware header.
-    active_sheet = Image.new("RGB", (3 * 200, 2 * 138), "#212021")
+    active_sheet = Image.new("RGB", (4 * 230, ((len(ACTIVE) + 3) // 4) * 138), "#212021")
     draw = ImageDraw.Draw(active_sheet)
     icons = {i["properties"]["name"]: i for i in selection["icons"]}
     for index, (command, name) in enumerate(ACTIVE):
-        x, y = index % 3 * 200, index // 3 * 138
+        if not name:
+            continue
+        x, y = index % 4 * 230, index // 4 * 138
         code = icons[name]["properties"]["code"]
-        active_sheet.paste("#f5d541", (x + 52, y + 4, x + 148, y + 100), mask_for(code))
-        draw.text((x + 100, y + 109), f"{command} / {code:04X}", font=label,
+        fg, secondary = layers_for(icons[name])
+        active_sheet.paste("#858585", (x + 67, y + 4, x + 163, y + 100), secondary)
+        active_sheet.paste("#f5d541", (x + 67, y + 4, x + 163, y + 100), fg)
+        draw.text((x + 115, y + 109), f"{command} / {code:04X}", font=label,
                   anchor="mt", fill="white")
-    active_sheet.save(out / "firmware-ttf-seis-manobras.png")
+    active_sheet.save(out / "firmware-ttf-catalogo.png")
 
 
 def main():
@@ -203,7 +247,7 @@ def main():
             path.write_text(text)
     if args.preview:
         preview(selection)
-    print("OK: 35 icons / 46 codes match TTF outline bounds; 6 active masks = 6912 flash bytes")
+    print(f"OK: 35 icons / 46 codes match TTF outline bounds; {len(ACTIVE)} commands, two mask layers")
 
 
 if __name__ == "__main__":

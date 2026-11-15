@@ -19,28 +19,28 @@ content_type = "image/png"
 id = "X6d5liqvopeFMUbBSZr5-"
 uri = "file://generated-artifacts/beeline-apk.zip"
 type = "unspecified"
-title = "PetitGPS — coleta local de setas"
-description = "Pacote-fonte Android atualizado com coleta opcional por 14 dias, rótulos manuais, exportação JSON e exclusão automática. ZIP para gerar APK, não é APK compilado."
+title = "PetitGPS — pacote Android atualizado"
+description = "Código-fonte independente para gerar o APK, com catálogo e testes por tipo. Não é um APK compilado."
 logical_id = "af290ce3-4f7d-4d9a-9714-32ad72ca0cdf"
-content_hash = "sha256:53ae02dce634952be852945d5ff29ea2c36061fcd937efde007a2598c84639e8"
-size = 1147447
-mtime_ms = 1794745121493
-storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/af290ce3-4f7d-4d9a-9714-32ad72ca0cdf/b5017321-3cdc-464e-8b8d-f49e71fe4454"
-storage_version_token = "1794745148139473"
+content_hash = "sha256:79f132153d77d4ffabc87d5b9093e7a75b879b5ccd0de5ba6e0214729076d1a3"
+size = 1165489
+mtime_ms = 1794765369762
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/af290ce3-4f7d-4d9a-9714-32ad72ca0cdf/ebe3cf3e-aef5-4f2b-9197-f1c4f0f13816"
+storage_version_token = "1794765448279490"
 content_type = "application/octet-stream"
 
 [[outputs]]
 id = "pxa-ZW_NUGSwaTXNdmCqZ"
 uri = "file://generated-artifacts/beeline-firmware.zip"
 type = "unspecified"
-title = "PetitGPS — firmware com ícones de tema cinza"
-description = "ZIP atualizado para ESP32-2432S028: sol e lua ficam cinza nos dois temas; a alternância dia/noite e a régua de velocidade permanecem inalteradas."
+title = "PetitGPS — firmware ESP32 atualizado"
+description = "Projeto Arduino com 20 comandos, 19 símbolos da fonte e documentação. Atualize junto com o aplicativo."
 logical_id = "4d874922-3a75-4be6-aedf-726c4109f74b"
-content_hash = "sha256:95a65f7c900ca331059f951bd3929f48a1fbaa4d3f39f891530706e4c023050b"
-size = 27595
-mtime_ms = 1794091879455
-storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/4d874922-3a75-4be6-aedf-726c4109f74b/7d514334-3682-4ec1-8ec2-df13e41cbafe"
-storage_version_token = "1794091889461515"
+content_hash = "sha256:c49a4d5d95603b158b17b8328758f8fd554e9d4369b649899ec5ab5403f2cd77"
+size = 39201
+mtime_ms = 1794765370462
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/4d874922-3a75-4be6-aedf-726c4109f74b/6d6d291e-6112-4c68-bbf5-ff70d8d29b77"
+storage_version_token = "1794765448985579"
 content_type = "application/octet-stream"
 
 [[outputs]]
@@ -266,3 +266,17 @@ mtime_ms = 1794089652571
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/fa1d6da4-9629-4e40-8765-da055011d81a/66c44061-74d4-4c8c-96ac-250e29842e95"
 storage_version_token = "1794089681936886"
 content_type = "image/png"
+
+[[outputs]]
+id = "4WFgIfNF8KFVJiD5snLfl"
+uri = "file://generated-artifacts/petitgps-catalogo-manobras.html"
+type = "html"
+title = "Catálogo visual e ícones faltantes"
+description = "Prévias reais da fonte, correspondência dos 66 tipos oficiais, pendências e links para futuras consultas."
+logical_id = "5e113d68-1078-4bf3-9cfe-4027cde63517"
+content_hash = "sha256:f4a1c3de4bc48e04bb20b5cd0c70df3004999ee103003cf2c82668b928f39685"
+size = 39511
+mtime_ms = 1794765359558
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/5e113d68-1078-4bf3-9cfe-4027cde63517/364b3749-e782-46ed-a03a-17c6f566e18d"
+storage_version_token = "1794765449630730"
+content_type = "text/html"

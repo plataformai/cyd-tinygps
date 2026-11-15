@@ -148,6 +148,7 @@ def export(refresh=False):
                             "*.jks", "*.keystore", ".env", ".env.*", ".DS_Store"))
     for filename in COPY_FILES:
         shutil.copy2(APP / filename, STAGE / filename)
+    shutil.copytree(ROOT / "docs/navigation", STAGE / "docs/navigation")
     # Expo generates this ignored file locally; a clean checkout may not have it.
     (STAGE / "expo-env.d.ts").write_text('/// <reference types="expo/types" />\n')
     write_json(STAGE / "package.json", package)

@@ -25,6 +25,8 @@ Mapear todos os tipos documentados que tenham correspondência na fonte fornecid
 
 A cobertura inclui implantar a exibição efetiva do ícone da fonte na ESP32, não somente catalogá-lo. O usuário aceita confirmar associações entre situações e ícones quando necessário; a ausência de amostra de notificação não deve impedir a renderização e seu teste controlado.
 
+Manter as referências da documentação online para consultas posteriores e eventuais atualizações.
+
 **Why:** O usuário definiu esse escopo para ampliar o catálogo sem esperar uma coleta de cada tipo.
 
 **How to apply:** Separar cobertura semântica da fonte de reconhecimento das imagens das notificações: a documentação não fornece automaticamente o código da manobra ao listener atual. Não criar os ícones faltantes sem solicitação.

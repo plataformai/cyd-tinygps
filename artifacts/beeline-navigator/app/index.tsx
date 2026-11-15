@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   AppState,
+  Image,
   Linking,
   PermissionsAndroid,
   Platform,
@@ -22,9 +23,12 @@ import { makeSpeedCommand } from '@/lib/speed';
 import { gpsCourse, makeHeadingCommand, courseLabel, formatRemainingDistance } from '@/lib/heading';
 import { SPEED_TASK_NAME } from '@/lib/speed-task';
 import { ArrowCapturePanel } from '@/components/ArrowCapturePanel';
+import { ManeuverCatalogPanel } from '@/components/ManeuverCatalogPanel';
+import { type Maneuver, maneuvers } from '@/lib/maneuvers';
+import maneuverPreviews from '@/lib/maneuver-previews.json';
 
 function turnIcon(maneuver: Turn['maneuver']) {
-  const icons: Record<Turn['maneuver'], keyof typeof MaterialCommunityIcons.glyphMap> = {
+  const icons: Partial<Record<Turn['maneuver'], keyof typeof MaterialCommunityIcons.glyphMap>> = {
     straight: 'arrow-up',
     slight_left: 'arrow-top-left',
     left: 'arrow-left',
@@ -33,7 +37,7 @@ function turnIcon(maneuver: Turn['maneuver']) {
     uturn: 'keyboard-return',
     text: 'text-box-outline',
   };
-  return icons[maneuver];
+  return icons[maneuver] ?? 'help-circle-outline';
 }
 
 export default function HomeScreen() {
@@ -50,6 +54,8 @@ export default function HomeScreen() {
   const [remainingMeters, setRemainingMeters] = useState<number | null>(null);
   const [speedTracking, setSpeedTracking] = useState(false);
   const [speedError, setSpeedError] = useState('');
+  const [iconTesting, setIconTesting] = useState(false);
+  const iconTestingRef = useRef(false);
   const lastNotificationRef = useRef('');
   const sentInstructionRef = useRef('');
   const lastSpeedFixAtRef = useRef(0);
@@ -90,7 +96,7 @@ export default function HomeScreen() {
       const parsed = parseMapsInstruction(notification);
       setMapsReadState(parsed ? 'ready' : 'unsupported');
       setLiveTurn(parsed);
-      setNotificationStatus(parsed
+      setNotificationStatus(iconTestingRef.current ? 'TESTE DE BANCADA: envio automático de manobras pausado.' : parsed
         ? `Instrução recebida do Maps às ${new Date(notification.postedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
         : 'O Maps publicou uma notificação sem manobra compatível.');
     } catch (error) {
@@ -106,6 +112,10 @@ export default function HomeScreen() {
           setConnectionState(event.state);
           setConnectionMessage(event.message);
           if (event.state !== 'connected') sentInstructionRef.current = '';
+          if (event.state !== 'connected') {
+            iconTestingRef.current = false;
+            setIconTesting(false);
+          }
           if (event.state === 'error') setOperationError(event.message);
           else setOperationError('');
         })
@@ -127,7 +137,7 @@ export default function HomeScreen() {
   }, [refreshNotifications]);
 
   useEffect(() => {
-    if (!isConnected || !liveTurn || !BeeLineAndroid.available) return;
+    if (!isConnected || !liveTurn || !BeeLineAndroid.available || iconTestingRef.current) return;
     const key = `${liveTurn.maneuver}:${liveTurn.distanceMeters}:${liveTurn.road}`;
     if (sentInstructionRef.current === key) return;
     sentInstructionRef.current = key;
@@ -137,7 +147,34 @@ export default function HomeScreen() {
         sentInstructionRef.current = '';
         setOperationError(error instanceof Error ? error.message : 'Falha ao enviar instrução BLE.');
       });
-  }, [isConnected, liveTurn]);
+  }, [isConnected, liveTurn, iconTesting]);
+
+  const changeIconTesting = async (enabled: boolean) => {
+    if (enabled) {
+      if (!isConnected) throw new Error('Conecte a ESP32 antes de testar.');
+      iconTestingRef.current = true;
+      setIconTesting(true);
+      setNotificationStatus('TESTE DE BANCADA: envio automático de manobras pausado.');
+    } else {
+      // Keep automatic forwarding paused until real guidance or a neutral
+      // waiting screen replaces the last test on the physical display.
+      if (isConnected) {
+        await BeeLineAndroid.writeCommand(makeNavigationCommand(liveTurn ?? {
+          maneuver: 'text', label: 'Aguardando Maps', distanceMeters: null, road: 'Aguardando orientacao do Maps',
+        }));
+      }
+      sentInstructionRef.current = '';
+      iconTestingRef.current = false;
+      setIconTesting(false);
+    }
+  };
+
+  const sendIconTest = async (id: Maneuver) => {
+    if (!isConnected || !iconTestingRef.current) throw new Error('Ative o teste com a ESP32 conectada.');
+    await BeeLineAndroid.writeCommand(makeNavigationCommand({
+      maneuver: id, label: maneuvers[id].label, distanceMeters: 350, road: 'TESTE DE BANCADA',
+    }));
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -385,7 +422,9 @@ export default function HomeScreen() {
             <>
               <View style={styles.turnTopLine}>
                 <View style={styles.turnInstruction}>
-                  <MaterialCommunityIcons name={turnIcon(liveTurn.maneuver)} size={40} color={colors.primary} />
+                  {(maneuverPreviews as Record<string, string>)[liveTurn.maneuver]
+                    ? <Image source={{ uri: (maneuverPreviews as Record<string, string>)[liveTurn.maneuver] }} style={{ width: 48, height: 48 }} />
+                    : <MaterialCommunityIcons name={turnIcon(liveTurn.maneuver)} size={40} color={colors.primary} />}
                   <Text style={[styles.turnLabel, { color: colors.card }]}>{liveTurn.label}</Text>
                 </View>
                 {liveTurn.maneuver !== 'text' && <View style={styles.distanceBlock}>
@@ -557,7 +596,18 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        {iconTesting && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void changeIconTesting(false).catch(error => setOperationError(String(error)))}
+            style={[styles.connectionCard, { backgroundColor: colors.accent, borderColor: colors.border }]}
+          >
+            <Text style={[styles.cardEyebrow, { color: colors.accentForeground }]}>TESTE DE BANCADA ATIVO</Text>
+            <Text style={[styles.footerText, { color: colors.accentForeground }]}>Manobras automáticas pausadas. Toque aqui para encerrar.</Text>
+          </Pressable>
+        )}
         <ArrowCapturePanel />
+        <ManeuverCatalogPanel connected={isConnected} testing={iconTesting} onTestingChange={changeIconTesting} onSend={sendIconTest} />
 
         <View style={[styles.footer, { borderTopColor: colors.border }]}>
           <Feather name="shield" size={14} color={colors.mutedForeground} />

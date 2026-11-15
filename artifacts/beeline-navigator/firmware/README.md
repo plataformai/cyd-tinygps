@@ -2,6 +2,32 @@
 
 Este sketch cria um periférico BLE chamado `PetitGPS-ESP32`, recebe cada instrução como JSON pela característica GATT de escrita e desenha a seta no display integrado da placa ESP32-2432S028.
 
+## Catálogo ampliado de ícones
+
+Atualize **APK e firmware** para usar os novos tipos. O firmware agora recebe
+20 comandos semânticos: 19 possuem símbolo da fonte; `merge` (convergência em
+frente) mostra texto porque não há desenho adequado confirmado na fonte.
+As bifurcações preservam camadas de ramo recomendado e ramos alternativos.
+Não há leitura de TTF em tempo de execução nem framebuffer novo.
+
+No app, abra **Ícones da ESP32**, ative o **teste de bancada** somente
+estacionado e envie cada tipo. A linha `TESTE DE BANCADA` distingue os dados
+simulados. Encerre o teste para restaurar a orientação atual ou a tela de
+espera; enquanto estiver testando, o app pausa o envio automático de manobras.
+Convergências laterais e destinos laterais exigem confirmação visual para
+cada teste e não têm reconhecimento automático ativado.
+
+O catálogo completo, lacunas, evidências e links oficiais estão em
+`docs/navigation/MANOBRAS.md` e `docs/navigation/ICONES-FALTANTES.md` neste ZIP
+(no repositório, a mesma pasta fica na raiz). A documentação oficial foi
+consultada em 15/11/2026:
+https://developers.google.com/maps/documentation/navigation/android-sdk/tbt-feed
+
+As 11 amostras confirmadas incluem partida, frente contínua, curvas leves,
+retorno, bifurcação direita e dois desenhos de destino, além de esquerda e
+direita. Destino adiante não aciona chegada. Coleta rotulada não treina
+automaticamente o reconhecedor.
+
 O firmware recebe rumo GPS, distância restante e orientações do APK PetitGPS.
 Um APK antigo sem esses recursos não envia os campos correspondentes. Se você
 já instalou o APK com suporte à orientação textual, as mudanças visuais e de
@@ -97,7 +123,13 @@ Exemplo:
 {"type":"navigation","maneuver":"slight_right","distanceMeters":350,"road":"Rua Haddock Lobo","timestamp":1761600000000}
 ```
 
-Manobras reconhecidas pelo protocolo: `straight`, `slight_left`, `left`, `slight_right`, `right` e `uturn`. O receptor valida o JSON e o tipo antes de entregar os dados à função da tela. `type` e `maneuver` devem ser strings, e a manobra não pode ser vazia. `road` é uma string opcional (padrão vazio) e `distanceMeters` é um inteiro opcional (padrão zero), limitado a 0–65535 como antes. Manobras não reconhecidas mostram `?`, **sem seta direcional inventada**. Strings usadas como texto não podem conter NUL embutido.
+Manobras reconhecidas pelo protocolo: os 20 identificadores da matriz de
+`docs/navigation/MANOBRAS.md`, além do modo `text`. Os seis comandos originais
+continuam compatíveis. O receptor valida o JSON e o tipo antes de entregar os
+dados à tela: `type` e `maneuver` devem ser strings não vazias. `road` é uma
+string opcional (padrão vazio) e `distanceMeters` é um inteiro opcional (padrão
+zero), limitado a 0–65535. Comandos desconhecidos mostram `?`, **sem seta
+direcional inventada**. Strings não podem conter NUL embutido.
 
 Atualização de velocidade enviada pelo app Android:
 
@@ -180,7 +212,8 @@ o texto mantém seus acentos. O comando completo continua limitado a 180 bytes.
 
 O usuário escolheu manter o TTF `gps-signs`. Seu `selection.json` identifica **35 ícones completos / 46 códigos Unicode privados**; alguns sinais são composições de duas ou três camadas, não manobras adicionais.
 
-Os seis símbolos atualmente recebidos por BLE são rasterizados do próprio TTF durante a preparação do firmware:
+Os seis símbolos originais abaixo continuam nos mesmos índices e códigos.
+O catálogo ampliado adiciona os demais símbolos descritos na matriz:
 
 | Comando atual | Código | Nome original IcoMoon |
 |---|---|---|
@@ -191,7 +224,12 @@ Os seis símbolos atualmente recebidos por BLE são rasterizados do próprio TTF
 | `right` | U+E921 | nav_direction_continue_right |
 | `uturn` | U+E92D | nav_continue_uturn |
 
-A placa desenha máscaras monocromáticas de 96×96 bits diretamente da flash, na cor âmbar. As seis máscaras somam **6912 bytes (6,75 KiB) de flash**, além de poucos bytes de metadados/código; não alocam framebuffer ou bitmap em RAM. Não há decodificação de PNG, leitura de TTF, SPIFFS/LittleFS, SD ou upload adicional de arquivos na placa. Os glifos são da fonte, não substituições pelos PNGs/SVGs do ZIP.
+A placa desenha máscaras de 96×96 bits diretamente da flash. O catálogo ampliado
+usa duas camadas por comando: principal na cor de destaque e secundária na cor
+fraca para os ramos alternativos. As tabelas somam **46080 bytes (45 KiB) de
+flash**, incluindo entradas vazias, sem framebuffer ou bitmap novo em RAM.
+Não há decodificação de PNG, leitura de TTF, SPIFFS/LittleFS, SD ou upload
+adicional de arquivos. Os glifos são rasterizados da fonte fornecida.
 
 `nav_invalid` não significa fallback seguro: seu desenho é uma seta reta. Por isso o firmware não usa esse glifo para comandos desconhecidos. O retorno é um símbolo genérico; não acrescenta informação de sentido horário/anti-horário ao protocolo.
 

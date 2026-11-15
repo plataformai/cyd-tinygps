@@ -1,0 +1,270 @@
+{
+  "source": "https://developers.google.com/maps/documentation/navigation/android-sdk/reference/com/google/android/libraries/mapsplatform/turnbyturn/model/Maneuver",
+  "consultedAt": "2026-11-15",
+  "maneuvers": [
+    {
+      "name": "DEPART",
+      "description": "Starting point of the maneuver."
+    },
+    {
+      "name": "DESTINATION",
+      "description": "Arrival at a destination."
+    },
+    {
+      "name": "DESTINATION_LEFT",
+      "description": "Arrival at a destination located on the left side of the road."
+    },
+    {
+      "name": "DESTINATION_RIGHT",
+      "description": "Arrival at a destination located on the right side of the road."
+    },
+    {
+      "name": "FERRY_BOAT",
+      "description": "Take the boat ferry."
+    },
+    {
+      "name": "FERRY_TRAIN",
+      "description": "Take the train ferry."
+    },
+    {
+      "name": "FORK_LEFT",
+      "description": "Current road joins another road slightly on the left."
+    },
+    {
+      "name": "FORK_RIGHT",
+      "description": "Current road joins another road slightly on the right."
+    },
+    {
+      "name": "MERGE_LEFT",
+      "description": "Current road joins another on the left."
+    },
+    {
+      "name": "MERGE_RIGHT",
+      "description": "Current road joins another on the right."
+    },
+    {
+      "name": "MERGE_UNSPECIFIED",
+      "description": "Current road joins another."
+    },
+    {
+      "name": "NAME_CHANGE",
+      "description": "The street name changes."
+    },
+    {
+      "name": "OFF_RAMP_KEEP_LEFT",
+      "description": "Keep to the left side of the road when exiting a turnpike or freeway as the road diverges."
+    },
+    {
+      "name": "OFF_RAMP_KEEP_RIGHT",
+      "description": "Keep to the right side of the road when exiting a turnpike or freeway as the road diverges."
+    },
+    {
+      "name": "OFF_RAMP_LEFT",
+      "description": "Regular left turn to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_RIGHT",
+      "description": "Regular right turn to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_SHARP_LEFT",
+      "description": "Sharp left turn to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_SHARP_RIGHT",
+      "description": "Sharp right turn to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_SLIGHT_LEFT",
+      "description": "Slight left turn to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_SLIGHT_RIGHT",
+      "description": "Slight right turn to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_UNSPECIFIED",
+      "description": "Exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_U_TURN_CLOCKWISE",
+      "description": "Clockwise turn onto the opposite side of the street to exit a turnpike or freeway."
+    },
+    {
+      "name": "OFF_RAMP_U_TURN_COUNTERCLOCKWISE",
+      "description": "Counterclockwise turn onto the opposite side of the street to exit a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_KEEP_LEFT",
+      "description": "Keep to the left side of the road when entering a turnpike or freeway as the road diverges."
+    },
+    {
+      "name": "ON_RAMP_KEEP_RIGHT",
+      "description": "Keep to the right side of the road when entering a turnpike or freeway as the road diverges."
+    },
+    {
+      "name": "ON_RAMP_LEFT",
+      "description": "Regular left turn to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_RIGHT",
+      "description": "Regular right turn to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_SHARP_LEFT",
+      "description": "Sharp left turn to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_SHARP_RIGHT",
+      "description": "Sharp right turn to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_SLIGHT_LEFT",
+      "description": "Slight left turn to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_SLIGHT_RIGHT",
+      "description": "Slight right turn to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_UNSPECIFIED",
+      "description": "Enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_U_TURN_CLOCKWISE",
+      "description": "Clockwise turn onto the opposite side of the street to enter a turnpike or freeway."
+    },
+    {
+      "name": "ON_RAMP_U_TURN_COUNTERCLOCKWISE",
+      "description": "Counterclockwise turn onto the opposite side of the street to enter a turnpike or freeway."
+    },
+    {
+      "name": "ROUNDABOUT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction."
+    },
+    {
+      "name": "ROUNDABOUT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction."
+    },
+    {
+      "name": "ROUNDABOUT_EXIT_CLOCKWISE",
+      "description": "Exit a roundabout in the clockwise direction."
+    },
+    {
+      "name": "ROUNDABOUT_EXIT_COUNTERCLOCKWISE",
+      "description": "Exit a roundabout in the counterclockwise direction."
+    },
+    {
+      "name": "ROUNDABOUT_LEFT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn left."
+    },
+    {
+      "name": "ROUNDABOUT_LEFT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn left."
+    },
+    {
+      "name": "ROUNDABOUT_RIGHT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn right."
+    },
+    {
+      "name": "ROUNDABOUT_RIGHT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn right."
+    },
+    {
+      "name": "ROUNDABOUT_SHARP_LEFT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn sharply to the left."
+    },
+    {
+      "name": "ROUNDABOUT_SHARP_LEFT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn sharply to the left."
+    },
+    {
+      "name": "ROUNDABOUT_SHARP_RIGHT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn sharply to the right."
+    },
+    {
+      "name": "ROUNDABOUT_SHARP_RIGHT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn sharply to the right."
+    },
+    {
+      "name": "ROUNDABOUT_SLIGHT_LEFT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn slightly left."
+    },
+    {
+      "name": "ROUNDABOUT_SLIGHT_LEFT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn slightly to the left."
+    },
+    {
+      "name": "ROUNDABOUT_SLIGHT_RIGHT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn slightly to the right."
+    },
+    {
+      "name": "ROUNDABOUT_SLIGHT_RIGHT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn slightly to the right."
+    },
+    {
+      "name": "ROUNDABOUT_STRAIGHT_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and continue straight."
+    },
+    {
+      "name": "ROUNDABOUT_STRAIGHT_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and continue straight."
+    },
+    {
+      "name": "ROUNDABOUT_U_TURN_CLOCKWISE",
+      "description": "Enter a roundabout in the clockwise direction and turn clockwise onto the opposite side of the  street."
+    },
+    {
+      "name": "ROUNDABOUT_U_TURN_COUNTERCLOCKWISE",
+      "description": "Enter a roundabout in the counterclockwise direction and turn counterclockwise onto the  opposite side of the street."
+    },
+    {
+      "name": "STRAIGHT",
+      "description": "Continue straight."
+    },
+    {
+      "name": "TURN_KEEP_LEFT",
+      "description": "Keep left as the road diverges."
+    },
+    {
+      "name": "TURN_KEEP_RIGHT",
+      "description": "Keep right as the road diverges."
+    },
+    {
+      "name": "TURN_LEFT",
+      "description": "Regular left turn at an intersection."
+    },
+    {
+      "name": "TURN_RIGHT",
+      "description": "Regular right turn at an intersection."
+    },
+    {
+      "name": "TURN_SHARP_LEFT",
+      "description": "Sharp left turn at an intersection."
+    },
+    {
+      "name": "TURN_SHARP_RIGHT",
+      "description": "Sharp right turn at an intersection."
+    },
+    {
+      "name": "TURN_SLIGHT_LEFT",
+      "description": "Slight left turn at an intersection."
+    },
+    {
+      "name": "TURN_SLIGHT_RIGHT",
+      "description": "Slight right turn at an intersection."
+    },
+    {
+      "name": "TURN_U_TURN_CLOCKWISE",
+      "description": "Clockwise turn onto the opposite side of the street."
+    },
+    {
+      "name": "TURN_U_TURN_COUNTERCLOCKWISE",
+      "description": "Counterclockwise turn onto the opposite side of the street."
+    },
+    {
+      "name": "UNKNOWN",
+      "description": "Unknown maneuver."
+    }
+  ]
+}

@@ -167,8 +167,11 @@ class StandaloneExportTests(unittest.TestCase):
         self.assertIn("MapsArrowRecognizer.recognize", service)
         matcher = self.text(
             "modules/beeline-android/android/src/main/java/expo/modules/beeline/ArrowMatcher.kt")
+        self.assertIn("ManeuverCatalog.samples", matcher)
+        catalog = self.text(
+            "modules/beeline-android/android/src/main/java/expo/modules/beeline/ManeuverCatalog.kt")
         for maneuver in ("straight", "left", "right"):
-            self.assertIn('"' + maneuver + '" to', matcher)
+            self.assertIn('"' + maneuver + '" to', catalog)
 
     def test_opt_in_arrow_capture_is_local_bounded_and_reviewable(self):
         store = self.text(
@@ -184,9 +187,20 @@ class StandaloneExportTests(unittest.TestCase):
         self.assertIn("ArrowCaptureExpiryReceiver", manifest)
         self.assertIn("androidx.core.content.FileProvider", manifest)
         ui = self.text("components/ArrowCapturePanel.tsx")
-        for value in ("roundabout", "uturn", "unknown", "Parar e revisar amostras"):
+        for value in ("roundabout", "unknown", "Parar e revisar amostras", "maneuverIds"):
             self.assertIn(value, ui)
         self.assertIn("Nada é enviado automaticamente", ui)
+
+    def test_maneuver_catalog_and_official_references_are_shipped(self):
+        catalog = self.obj("lib/maneuver-catalog.json")
+        self.assertEqual(len(catalog["maneuvers"]), 20)
+        self.assertIn("developers.google.com", catalog["references"]["maneuvers"])
+        for path in ("docs/navigation/MANOBRAS.md", "docs/navigation/ICONES-FALTANTES.md",
+                     "docs/navigation/google-maneuvers-reference.json", "lib/maneuver-previews.json"):
+            self.assertIn(path, self.names)
+        ui = self.text("components/ManeuverCatalogPanel.tsx")
+        self.assertIn("Enviar teste", ui)
+        self.assertIn("Confirmar e testar", ui)
 
     def test_android_and_eas_configuration(self):
         config = self.obj("app.json")["expo"]

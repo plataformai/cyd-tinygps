@@ -88,7 +88,7 @@ class BeeLineAndroidModule : Module() {
           "subText" to event.optString("subText"),
           "textLines" to event.optString("textLines"),
           "postedAt" to event.optLong("postedAt"),
-          "iconManeuver" to event.optString("iconManeuver").takeIf { it in setOf("straight", "left", "right") },
+          "iconManeuver" to event.optString("iconManeuver").takeIf { it in ManeuverCatalog.ids },
         ),
       )
       // Native delivery does not depend on React timers while Maps is foreground.
@@ -222,7 +222,7 @@ class BeeLineAndroidModule : Module() {
         "subText" to notification.optString("subText"),
         "textLines" to notification.optString("textLines"),
         "postedAt" to notification.optLong("postedAt"),
-        "iconManeuver" to notification.optString("iconManeuver").takeIf { it in setOf("straight", "left", "right") },
+        "iconManeuver" to notification.optString("iconManeuver").takeIf { it in ManeuverCatalog.ids },
       )
     }
 

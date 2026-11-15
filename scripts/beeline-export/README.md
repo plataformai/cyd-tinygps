@@ -1,3 +1,16 @@
+# Catálogo ampliado de manobras
+
+Este pacote inclui o painel **Ícones da ESP32** com prévias dos símbolos reais
+da fonte e testes de bancada por tipo. Para os novos ícones, atualize também o
+firmware da ESP32. Faça testes somente com o veículo estacionado e encerre o
+modo de teste para voltar ao Maps.
+
+As referências oficiais, a matriz completa dos 66 tipos documentados e a lista
+de ícones faltantes acompanham o pacote em `docs/navigation/`. Símbolo disponível
+no firmware não significa que sua imagem do Maps já tenha sido coletada.
+Rotular uma coleta não ativa reconhecimento automaticamente. Destino adiante
+não significa chegada efetiva.
+
 # Atualização: orientação textual do Maps
 
 Este pacote inclui o reconhecimento de frases como **“em direção a R. Exemplo”**

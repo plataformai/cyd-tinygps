@@ -1,4 +1,5 @@
 import { requireNativeModule, type EventSubscription } from 'expo';
+import type { Maneuver } from '../../lib/maneuvers';
 
 export type MapsNotification = {
   packageName: string;
@@ -8,17 +9,16 @@ export type MapsNotification = {
   subText: string;
   textLines?: string;
   postedAt: number;
-  iconManeuver?: 'straight' | 'left' | 'right' | null;
+  iconManeuver?: Maneuver | null;
 };
 
-export type ArrowCaptureLabel =
-  | 'straight' | 'slight_left' | 'left' | 'slight_right' | 'right' | 'uturn' | 'roundabout' | 'unknown';
+export type ArrowCaptureLabel = Maneuver | 'roundabout' | 'unknown';
 export type ArrowCaptureSample = {
   id: string;
   mask: string;
   maskSize: 24;
   imageUri: string;
-  maneuver: 'straight' | 'left' | 'right' | null;
+  maneuver: Maneuver | null;
   label: ArrowCaptureLabel | null;
   count: number;
   firstSeen: number;

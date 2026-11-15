@@ -353,19 +353,24 @@ int main() {
   assert(currentInstruction.distanceMeters == 65535 && currentInstruction.road == "");
   write(R"({"type":"navigation","maneuver":"straight","distanceMeters":-10})"); tick();
   assert(currentInstruction.distanceMeters == 0);
-  for (const char* maneuver : {"straight", "slight_left", "left", "slight_right", "right", "uturn"}) {
+  for (const char* maneuver : NavigationFont::kCommands) {
     write(std::string("{\"type\":\"navigation\",\"maneuver\":\"") + maneuver + "\"}");
     tick();
     assert(currentInstruction.maneuver == maneuver);
     const int index = maneuverIconIndex(maneuver);
     assert(index >= 0 && index < NavigationFont::kCount);
+    if (currentInstruction.maneuver == "merge") {
+      assert(std::find(display.text.begin(), display.text.end(), "CONVERGENCIA") != display.text.end());
+      continue;
+    }
     const auto& bitmap = display.bitmaps.back();
     assert(bitmap.data == NavigationFont::kMasks[index]);
     assert(bitmap.color == COLOR_AMBER);
     assert(bitmap.x >= 0 && bitmap.x + bitmap.width <= navigationWidth());
     assert(bitmap.y > Layout::DIRECTION_Y && bitmap.y + bitmap.height < Layout::DISTANCE_Y);
   }
-  static_assert(sizeof(NavigationFont::kMasks) == 6912, "Keep masks in flash, no framebuffer");
+  static_assert(NavigationFont::kCount == 20, "Every supported command must be tested");
+  static_assert(sizeof(NavigationFont::kMasks) == 20 * 1152, "Keep masks in flash, no framebuffer");
   assert(NavigationFont::kCodepoints[maneuverIconIndex("straight")] == 0xE91E);
   assert(NavigationFont::kCodepoints[maneuverIconIndex("left")] == 0xE922);
   assert(NavigationFont::kCodepoints[maneuverIconIndex("right")] == 0xE921);
@@ -389,7 +394,7 @@ int main() {
     assert(sample.y >= 0 && sample.y + sample.height < Layout::PANEL_TOP);
   }
   display.rotation = activeDisplayRotation;
-  std::cout << "PASS: six mapped TTF masks, flash budget, bounds and neutral unknown\n";
+  std::cout << "PASS: 20 commands, 19 TTF icons, convergence text, flash budget, bounds and neutral unknown\n";
   // This is the contextual command emitted by the Android parser (no turn distance).
   const int drawsBeforeText = display.fullDraws;
   const auto iconsBeforeText = display.bitmaps.size();

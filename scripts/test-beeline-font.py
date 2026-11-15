@@ -27,7 +27,10 @@ class FontTests(unittest.TestCase):
         self.assertEqual(len({r["icone_icomoon"] for r in rows}), 35)
         self.assertEqual({r["codepoint"] for r in rows},
                          {f"U+{c:04X}" for c in range(0xE900, 0xE92E)})
-        self.assertEqual(sum(bool(r["comando_firmware"]) for r in rows), 6)
+        expected = sum(len(i["properties"].get("codes", [i["properties"]["code"]]))
+                       for i in self.selection["icons"]
+                       if i["properties"]["name"] in {name for _, name in module.ACTIVE})
+        self.assertEqual(sum(bool(r["comando_firmware"]) for r in rows), expected)
         fork = [r for r in rows if r["icone_icomoon"] == "nav_fork_straight"]
         self.assertEqual(len(fork), 3)
 
@@ -39,8 +42,12 @@ class FontTests(unittest.TestCase):
         icons = {i["properties"]["name"]: i for i in self.selection["icons"]}
         masks = []
         for command, name in module.ACTIVE:
-            mask = module.mask_for(icons[name]["properties"]["code"])
+            if not name:
+                continue
+            mask, secondary = module.layers_for(icons[name])
             bits = module.packed_mask(mask)
+            if len(icons[name]["properties"].get("codes", [])) > 1:
+                self.assertTrue(any(module.packed_mask(secondary)))
             self.assertEqual(len(bits), 1152)
             left, top, right, bottom = mask.getbbox()
             self.assertGreaterEqual(left, 4)
@@ -52,8 +59,9 @@ class FontTests(unittest.TestCase):
                     actual = bool(bits[y * 12 + x // 8] & (0x80 >> (x % 8)))
                     self.assertEqual(actual, bool(mask.getpixel((x, y))), (command, x, y))
             masks.append(bits)
-        self.assertEqual(len(set(masks)), 6)
-        self.assertEqual(sum(map(len, masks)), 6912)
+        self.assertEqual(len(masks), 19)
+        self.assertGreaterEqual(len(set(masks)), 18)
+        self.assertEqual(sum(map(len, masks)), 19 * 1152)
 
     def test_modified_map_is_rejected(self):
         original = module.SOURCE

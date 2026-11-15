@@ -13,14 +13,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { BeeLineAndroid, type ArrowCapture, type ArrowCaptureLabel } from '@/modules/beeline-android';
+import { maneuverIds, maneuvers } from '@/lib/maneuvers';
 
 const labels: { value: ArrowCaptureLabel; title: string }[] = [
-  { value: 'straight', title: 'Frente' },
-  { value: 'slight_left', title: 'Leve à esquerda' },
-  { value: 'left', title: 'Esquerda' },
-  { value: 'slight_right', title: 'Leve à direita' },
-  { value: 'right', title: 'Direita' },
-  { value: 'uturn', title: 'Retorno' },
+  ...maneuverIds.map(value => ({ value, title: maneuvers[value].label })),
   { value: 'roundabout', title: 'Rotatória' },
   { value: 'unknown', title: 'Desconhecida' },
 ];

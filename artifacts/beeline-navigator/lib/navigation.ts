@@ -1,21 +1,17 @@
 import type { MapsNotification } from '../modules/beeline-android';
+import { isManeuver, maneuvers, type Maneuver } from './maneuvers';
 
 export type Turn = {
-  maneuver: 'straight' | 'slight_left' | 'left' | 'slight_right' | 'right' | 'uturn' | 'text';
+  maneuver: Maneuver | 'text';
   label: string;
   distanceMeters: number | null;
   road: string;
 };
 
-const maneuverLabels: Record<Turn['maneuver'], string> = {
-  straight: 'Siga em frente',
-  slight_left: 'Mantenha-se à esquerda',
-  left: 'Vire à esquerda',
-  slight_right: 'Mantenha-se à direita',
-  right: 'Vire à direita',
-  uturn: 'Faça o retorno',
-  text: 'Orientação do Maps',
-};
+const maneuverLabels = Object.fromEntries([
+  ...Object.entries(maneuvers).map(([id, item]) => [id, item.label]),
+  ['text', 'Orientação do Maps'],
+]) as Record<Turn['maneuver'], string>;
 
 function normalized(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
@@ -44,7 +40,18 @@ export function getMapsNotificationText(notification: MapsNotification): string 
 export function parseMapsInstruction(notification: MapsNotification): Turn | null {
   const parsed = parseMapsTextInstruction(notification);
   const icon = notification.iconManeuver;
-  if (!parsed || !icon || !['straight', 'left', 'right'].includes(icon)) return parsed;
+  if (!isManeuver(icon) || maneuvers[icon].confirmation) return parsed;
+  if (!parsed) {
+    if (notification.packageName !== 'com.google.android.apps.maps') return null;
+    // An identified icon is sufficient even if Maps omits the road name.
+    // Only the title can supply maneuver distance here, never the route summary.
+    const match = notification.title.match(/^\s*(\d+(?:[.,]\d+)?)\s*(km|m)\s*$/i);
+    return {
+      maneuver: icon, label: maneuverLabels[icon],
+      distanceMeters: match ? metersFromMatch(match) : null,
+      road: notification.text.trim().slice(0, 48),
+    };
+  }
   // Keep road/distance parsing, but use the actual Maps arrow for the maneuver.
   return { ...parsed, maneuver: icon, label: maneuverLabels[icon] };
 }
