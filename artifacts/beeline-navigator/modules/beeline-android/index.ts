@@ -11,6 +11,35 @@ export type MapsNotification = {
   iconManeuver?: 'straight' | 'left' | 'right' | null;
 };
 
+export type ArrowCaptureLabel =
+  | 'straight' | 'slight_left' | 'left' | 'slight_right' | 'right' | 'uturn' | 'roundabout' | 'unknown';
+export type ArrowCaptureSample = {
+  id: string;
+  mask: string;
+  maskSize: 24;
+  imageUri: string;
+  maneuver: 'straight' | 'left' | 'right' | null;
+  label: ArrowCaptureLabel | null;
+  count: number;
+  firstSeen: number;
+  lastSeen: number;
+  postedAt: number;
+  lastPostedAt?: number;
+  title: string;
+  text: string;
+  bigText: string;
+  subText: string;
+};
+export type ArrowCapture = {
+  schemaVersion?: number;
+  startedAt?: number;
+  expiresAt?: number;
+  active: boolean;
+  expired?: boolean;
+  limitReached?: boolean;
+  samples: ArrowCaptureSample[];
+};
+
 type BeeLineNativeModule = {
   isNotificationAccessEnabled(): Promise<boolean>;
   openNotificationAccessSettings(): Promise<void>;
@@ -19,6 +48,12 @@ type BeeLineNativeModule = {
   scanAndConnect(): Promise<void>;
   writeCommand(command: string): Promise<void>;
   disconnect(): Promise<void>;
+  getArrowCapture(): Promise<string>;
+  startArrowCapture(): Promise<string>;
+  stopArrowCapture(): Promise<string>;
+  labelArrowCaptureSample(id: string, label: ArrowCaptureLabel): Promise<string>;
+  clearArrowCapture(): Promise<void>;
+  shareArrowCapture(): Promise<void>;
   addListener(eventName: 'onConnectionStateChange', listener: (event: ConnectionEvent) => void): EventSubscription;
   addListener(eventName: 'onMapsNotification', listener: (event: MapsNotification) => void): EventSubscription;
 };
@@ -44,6 +79,13 @@ export const BeeLineAndroid = {
   openNotificationAccessSettings: () => requireAndroidModule().openNotificationAccessSettings(),
   getLatestNotification: () => requireAndroidModule().getLatestNotification(),
   getRouteSummary: () => requireAndroidModule().getRouteSummary(),
+  getArrowCapture: async () => JSON.parse(await requireAndroidModule().getArrowCapture()) as ArrowCapture,
+  startArrowCapture: async () => JSON.parse(await requireAndroidModule().startArrowCapture()) as ArrowCapture,
+  stopArrowCapture: async () => JSON.parse(await requireAndroidModule().stopArrowCapture()) as ArrowCapture,
+  labelArrowCaptureSample: async (id: string, label: ArrowCaptureLabel) =>
+    JSON.parse(await requireAndroidModule().labelArrowCaptureSample(id, label)) as ArrowCapture,
+  clearArrowCapture: () => requireAndroidModule().clearArrowCapture(),
+  shareArrowCapture: () => requireAndroidModule().shareArrowCapture(),
   scanAndConnect: () => requireAndroidModule().scanAndConnect(),
   writeCommand: (command: string) => requireAndroidModule().writeCommand(command),
   disconnect: () => requireAndroidModule().disconnect(),

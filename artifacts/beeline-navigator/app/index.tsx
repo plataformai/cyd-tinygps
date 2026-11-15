@@ -21,6 +21,7 @@ import { makeNavigationCommand, parseMapsInstruction, type Turn } from '@/lib/na
 import { makeSpeedCommand } from '@/lib/speed';
 import { gpsCourse, makeHeadingCommand, courseLabel, formatRemainingDistance } from '@/lib/heading';
 import { SPEED_TASK_NAME } from '@/lib/speed-task';
+import { ArrowCapturePanel } from '@/components/ArrowCapturePanel';
 
 function turnIcon(maneuver: Turn['maneuver']) {
   const icons: Record<Turn['maneuver'], keyof typeof MaterialCommunityIcons.glyphMap> = {
@@ -555,6 +556,8 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         </View>
+
+        <ArrowCapturePanel />
 
         <View style={[styles.footer, { borderTopColor: colors.border }]}>
           <Feather name="shield" size={14} color={colors.mutedForeground} />

@@ -170,6 +170,24 @@ class StandaloneExportTests(unittest.TestCase):
         for maneuver in ("straight", "left", "right"):
             self.assertIn('"' + maneuver + '" to', matcher)
 
+    def test_opt_in_arrow_capture_is_local_bounded_and_reviewable(self):
+        store = self.text(
+            "modules/beeline-android/android/src/main/java/expo/modules/beeline/ArrowCaptureStore.kt")
+        self.assertIn("14L * 24 * 60 * 60 * 1000", store)
+        self.assertIn("MAX_SAMPLES = 120", store)
+        self.assertIn("MAX_JSON_CHARS = 200_000", store)
+        self.assertIn("SharedPreferences", store)
+        self.assertIn("fun label(", store)
+        self.assertIn("fun shareExport(", store)
+        self.assertIn("fun clear(", store)
+        manifest = self.text("modules/beeline-android/android/src/main/AndroidManifest.xml")
+        self.assertIn("ArrowCaptureExpiryReceiver", manifest)
+        self.assertIn("androidx.core.content.FileProvider", manifest)
+        ui = self.text("components/ArrowCapturePanel.tsx")
+        for value in ("roundabout", "uturn", "unknown", "Parar e revisar amostras"):
+            self.assertIn(value, ui)
+        self.assertIn("Nada é enviado automaticamente", ui)
+
     def test_android_and_eas_configuration(self):
         config = self.obj("app.json")["expo"]
         self.assertEqual(config["android"]["package"], "app.beeline.navigator")

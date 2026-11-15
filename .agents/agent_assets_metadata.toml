@@ -19,14 +19,14 @@ content_type = "image/png"
 id = "X6d5liqvopeFMUbBSZr5-"
 uri = "file://generated-artifacts/beeline-apk.zip"
 type = "unspecified"
-title = "PetitGPS — setas do Maps integradas"
-description = "Pacote-fonte Android atualizado: reconhecimento de frente, esquerda e direita ligado às flechas da ESP32, sem os diagnósticos temporários. ZIP para gerar o APK; não é um APK compilado."
+title = "PetitGPS — coleta local de setas"
+description = "Pacote-fonte Android atualizado com coleta opcional por 14 dias, rótulos manuais, exportação JSON e exclusão automática. ZIP para gerar APK, não é APK compilado."
 logical_id = "af290ce3-4f7d-4d9a-9714-32ad72ca0cdf"
-content_hash = "sha256:6257daafcdb0777e6f4bf387958b1bd8f0b92c7a56831e523483b67261e1703b"
-size = 1138820
-mtime_ms = 1794686587650
-storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/af290ce3-4f7d-4d9a-9714-32ad72ca0cdf/48b84ce1-bd23-416d-85f5-6ccc8d031eeb"
-storage_version_token = "1794686617477359"
+content_hash = "sha256:53ae02dce634952be852945d5ff29ea2c36061fcd937efde007a2598c84639e8"
+size = 1147447
+mtime_ms = 1794745121493
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/af290ce3-4f7d-4d9a-9714-32ad72ca0cdf/b5017321-3cdc-464e-8b8d-f49e71fe4454"
+storage_version_token = "1794745148139473"
 content_type = "application/octet-stream"
 
 [[outputs]]

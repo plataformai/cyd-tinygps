@@ -172,6 +172,7 @@ class BeeLineAndroidModule : Module() {
     Events("onConnectionStateChange", "onMapsNotification")
 
     OnCreate {
+      ArrowCaptureStore.restoreExpiry(context)
       val filter = IntentFilter(BeeLineNotificationListenerService.ACTION_NOTIFICATION_UPDATED)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         context.registerReceiver(notificationReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -229,6 +230,31 @@ class BeeLineAndroidModule : Module() {
       val (meters, ttl) = currentRoute()
       mapOf("remainingMeters" to meters, "validUntil" to
         if (meters != null) System.currentTimeMillis() + ttl else 0L)
+    }
+
+    AsyncFunction("getArrowCapture") {
+      ArrowCaptureStore.snapshot(context)
+    }
+
+    AsyncFunction("startArrowCapture") {
+      check(hasNotificationAccess()) { "Ative o acesso às notificações do PetitGPS antes de iniciar a coleta." }
+      ArrowCaptureStore.start(context)
+    }
+
+    AsyncFunction("stopArrowCapture") {
+      ArrowCaptureStore.stop(context)
+    }
+
+    AsyncFunction("labelArrowCaptureSample") { id: String, label: String ->
+      ArrowCaptureStore.label(context, id, label)
+    }
+
+    AsyncFunction("clearArrowCapture") {
+      ArrowCaptureStore.clear(context)
+    }
+
+    AsyncFunction("shareArrowCapture") {
+      ArrowCaptureStore.shareExport(context)
     }
 
     AsyncFunction("scanAndConnect") Coroutine { ->

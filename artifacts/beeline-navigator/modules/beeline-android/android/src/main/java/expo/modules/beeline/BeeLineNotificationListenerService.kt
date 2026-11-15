@@ -39,7 +39,9 @@ class BeeLineNotificationListenerService : NotificationListenerService() {
 
   override fun onNotificationPosted(sbn: StatusBarNotification) {
     if (sbn.packageName != MAPS_PACKAGE || !isNavigation(sbn)) return
-    saveMapsNotification(sbn)
+    val candidate = MapsArrowRecognizer.capture(this, sbn.notification, ArrowCaptureStore.isActive(this))
+    ArrowCaptureStore.record(this, sbn, candidate)
+    saveMapsNotification(sbn, candidate?.maneuver)
   }
 
   override fun onNotificationRemoved(sbn: StatusBarNotification) {
@@ -88,7 +90,10 @@ class BeeLineNotificationListenerService : NotificationListenerService() {
     }
   }
 
-  private fun saveMapsNotification(sbn: StatusBarNotification) {
+  private fun saveMapsNotification(
+    sbn: StatusBarNotification,
+    detectedManeuver: String? = MapsArrowRecognizer.recognize(this, sbn.notification),
+  ) {
     val extras = sbn.notification.extras
     val lines = extras.getCharSequenceArray(android.app.Notification.EXTRA_TEXT_LINES)
       ?.joinToString(" · ") { it.toString() }
@@ -102,7 +107,7 @@ class BeeLineNotificationListenerService : NotificationListenerService() {
       put("subText", extras.getCharSequence(android.app.Notification.EXTRA_SUB_TEXT)?.toString().orEmpty())
       put("textLines", lines)
       put("postedAt", sbn.postTime)
-      put("iconManeuver", MapsArrowRecognizer.recognize(this@BeeLineNotificationListenerService, sbn.notification) ?: JSONObject.NULL)
+      put("iconManeuver", detectedManeuver ?: JSONObject.NULL)
     }
     val serialized = notification.toString()
     getSharedPreferences(PREFS_NAME, MODE_PRIVATE)

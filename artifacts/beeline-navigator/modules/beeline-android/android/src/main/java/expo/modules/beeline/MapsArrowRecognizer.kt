@@ -5,10 +5,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.util.Base64
 import android.util.Log
+import java.io.ByteArrayOutputStream
+
+data class MapsArrowCandidate(val mask: String, val maneuver: String?, val imageUri: String?)
 
 object MapsArrowRecognizer {
-  fun recognize(context: Context, notification: Notification): String? {
+  fun capture(context: Context, notification: Notification, includeImage: Boolean): MapsArrowCandidate? {
     return try {
       val drawable = notification.getLargeIcon()?.loadDrawable(context) ?: return null
       val bitmap = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
@@ -27,7 +31,20 @@ object MapsArrowRecognizer {
           }
           value.toString(16)
         }
-        ArrowMatcher.recognize(mask)
+        val imageUri = if (includeImage) {
+          val preview = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+          try {
+            drawable.setBounds(0, 0, 48, 48)
+            drawable.draw(Canvas(preview))
+            val output = ByteArrayOutputStream()
+            preview.compress(Bitmap.CompressFormat.PNG, 100, output)
+            "data:image/png;base64," + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
+          } finally {
+            drawable.bounds = bounds
+            preview.recycle()
+          }
+        } else null
+        MapsArrowCandidate(mask, ArrowMatcher.recognize(mask), imageUri)
       } finally {
         drawable.bounds = bounds
         bitmap.recycle()
@@ -37,4 +54,7 @@ object MapsArrowRecognizer {
       null
     }
   }
+
+  fun recognize(context: Context, notification: Notification): String? =
+    capture(context, notification, false)?.maneuver
 }
