@@ -10,3 +10,11 @@ O usuário aprovou uma sessão opcional de captura local por até 14 dias, com r
 **Why:** As capturas reais mostraram textos contendo somente via e distância, enquanto a manobra vinha na imagem. O usuário pediu ligar essa leitura às flechas da fonte e remover o diagnóstico temporário após a coleta.
 
 **How to apply:** Novos tipos de seta precisam de evidência própria e rótulo confirmado. A sessão de coleta consentida é temporária, separada do reconhecimento normal; não restabelecer diagnósticos antigos nem compartilhar dados sem ação explícita do usuário.
+
+## Semântica confirmada pelo usuário
+
+O usuário identificou o desenho de bifurcação com ramo direito destacado como pegar a via da direita; o desenho de duas vias convergindo como seguir em frente na convergência; e o pino como destino/ponto de chegada.
+
+**Why:** Essas interpretações foram fornecidas pelo usuário ao revisar as primeiras amostras reais. Um ícone de destino antecipado não comprova que o veículo já chegou.
+
+**How to apply:** Preservar a distinção entre bifurcação, convergência, orientação de faixa e curva leve. A indicação “Depois” é outra manobra, não substitui a atual; fotos da tela do Maps não comprovam que esses dados estejam disponíveis na notificação.
