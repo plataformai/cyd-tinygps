@@ -18,3 +18,11 @@ O usuário identificou o desenho de bifurcação com ramo direito destacado como
 **Why:** Essas interpretações foram fornecidas pelo usuário ao revisar as primeiras amostras reais. Um ícone de destino antecipado não comprova que o veículo já chegou.
 
 **How to apply:** Preservar a distinção entre bifurcação, convergência, orientação de faixa e curva leve. A indicação “Depois” é outra manobra, não substitui a atual; fotos da tela do Maps não comprovam que esses dados estejam disponíveis na notificação.
+
+## Cobertura do catálogo
+
+Mapear todos os tipos documentados que tenham correspondência na fonte fornecida, usar as coletas para alimentar situações não documentadas e listar todas as situações sem ícone previsto para o usuário construí-los posteriormente. Preparar APK e ESP32 para os tipos cobertos.
+
+**Why:** O usuário definiu esse escopo para ampliar o catálogo sem esperar uma coleta de cada tipo.
+
+**How to apply:** Separar cobertura semântica da fonte de reconhecimento das imagens das notificações: a documentação não fornece automaticamente o código da manobra ao listener atual. Não criar os ícones faltantes sem solicitação.
