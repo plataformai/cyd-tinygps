@@ -23,6 +23,8 @@ O usuário identificou o desenho de bifurcação com ramo direito destacado como
 
 Mapear todos os tipos documentados que tenham correspondência na fonte fornecida, usar as coletas para alimentar situações não documentadas e listar todas as situações sem ícone previsto para o usuário construí-los posteriormente. Preparar APK e ESP32 para os tipos cobertos.
 
+A cobertura inclui implantar a exibição efetiva do ícone da fonte na ESP32, não somente catalogá-lo. O usuário aceita confirmar associações entre situações e ícones quando necessário; a ausência de amostra de notificação não deve impedir a renderização e seu teste controlado.
+
 **Why:** O usuário definiu esse escopo para ampliar o catálogo sem esperar uma coleta de cada tipo.
 
 **How to apply:** Separar cobertura semântica da fonte de reconhecimento das imagens das notificações: a documentação não fornece automaticamente o código da manobra ao listener atual. Não criar os ícones faltantes sem solicitação.
