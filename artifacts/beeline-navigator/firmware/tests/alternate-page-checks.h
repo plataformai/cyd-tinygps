@@ -129,10 +129,13 @@ static void runAlternatePageChecks() {
                bitmap.height == 96;
       }));
   const int16_t expectedProgressWidth = ALT_PROGRESS_WIDTH * 58 / 100;
+  const int16_t expectedLabelWidth = display.textWidth("58%", 2);
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
       [&](const auto& sample) {
         return sample.value == "58%" && sample.color == COLOR_BLACK &&
-               sample.x == ALT_PROGRESS_X + expectedProgressWidth / 2 &&
+               sample.x == ALT_PROGRESS_X + expectedProgressWidth -
+                               expectedLabelWidth / 2 - ALT_PROGRESS_LABEL_PADDING &&
+               sample.font == 2 &&
                sample.y == ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2;
       }));
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
@@ -197,8 +200,8 @@ static void runAlternatePageChecks() {
                rect.color == highlightColor();
       }));
 
-  // Low progress keeps the percentage legible in the gray portion; above 15%
-  // it moves into the amber fill and uses black text for contrast.
+  // Low progress sits just past the fill in gray; above 15% it sits near the
+  // fill's right edge and uses black text for contrast.
   routeAvailable = true;
   tripProgressBaselineAvailable = true;
   tripStartRemainingMeters = 10000;
@@ -210,14 +213,20 @@ static void runAlternatePageChecks() {
     const String label = String(percent) + "%";
     const bool onFill = percent > 15;
     const int16_t fillWidth = ALT_PROGRESS_WIDTH * percent / 100;
+    const uint8_t labelFont = onFill &&
+            fillWidth < display.textWidth(label, 2) +
+                            2 * ALT_PROGRESS_LABEL_PADDING
+        ? 1 : 2;
+    const int16_t labelWidth = display.textWidth(label, labelFont);
     const int16_t expectedX = onFill
-        ? ALT_PROGRESS_X + fillWidth / 2
-        : ALT_PROGRESS_X + fillWidth + (ALT_PROGRESS_WIDTH - fillWidth) / 2;
+        ? ALT_PROGRESS_X + fillWidth - labelWidth / 2 - ALT_PROGRESS_LABEL_PADDING
+        : ALT_PROGRESS_X + fillWidth + labelWidth / 2 +
+              ALT_PROGRESS_LABEL_PADDING;
     assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
         [&](const auto& sample) {
           return sample.value == label.value &&
                  sample.color == (onFill ? COLOR_BLACK : highlightColor()) &&
-                 sample.x == expectedX;
+                 sample.x == expectedX && sample.font == labelFont;
         }));
   }
 

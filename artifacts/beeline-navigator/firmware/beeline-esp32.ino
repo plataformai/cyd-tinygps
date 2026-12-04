@@ -81,6 +81,7 @@ constexpr int16_t ALT_GAUGE_RADIUS = 78;
 constexpr int16_t ALT_INSTRUCTION_CENTER_X = 240;
 constexpr int16_t ALT_PROGRESS_X = 14, ALT_PROGRESS_WIDTH = 256;
 constexpr int16_t ALT_PROGRESS_Y = 202, ALT_PROGRESS_HEIGHT = 18;
+constexpr int16_t ALT_PROGRESS_LABEL_PADDING = 3;
 constexpr uint32_t ROUTE_RESTART_GAP_MS = 120000;
 constexpr uint32_t ROUTE_REROUTE_MIN_INCREASE_METERS = 500;
 constexpr uint8_t ROUTE_REROUTE_INCREASE_PERCENT = 20;
@@ -830,14 +831,19 @@ void drawTripProgress() {
 
   const String progressLabel = available ? String(percent) + "%" : "--%";
   const bool labelOnProgress = available && percent > 15;
+  const uint8_t labelFont = labelOnProgress &&
+          progressWidth < display.textWidth(progressLabel, 2) +
+                              2 * ALT_PROGRESS_LABEL_PADDING
+      ? 1 : 2;
+  const int16_t labelWidth = display.textWidth(progressLabel, labelFont);
   display.setTextDatum(MC_DATUM);
   display.setTextColor(labelOnProgress ? COLOR_BLACK : highlightColor());
   const int16_t labelCenterX = labelOnProgress
-      ? ALT_PROGRESS_X + progressWidth / 2
-      : ALT_PROGRESS_X + progressWidth +
-            (ALT_PROGRESS_WIDTH - progressWidth) / 2;
+      ? ALT_PROGRESS_X + progressWidth - labelWidth / 2 - ALT_PROGRESS_LABEL_PADDING
+      : ALT_PROGRESS_X + progressWidth + labelWidth / 2 +
+            ALT_PROGRESS_LABEL_PADDING;
   display.drawString(progressLabel, labelCenterX,
-                     ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2, 2);
+                     ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2, labelFont);
   display.setTextColor(COLOR_MUTED);
   display.drawString("INICIO", ALT_PROGRESS_X, 231, 1);
   display.setTextDatum(TR_DATUM);

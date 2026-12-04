@@ -45,9 +45,10 @@ pacotes-fonte, não binários compilados.
   A indicação visual é limitada a 140; o número pode continuar acima de 140.
 - Na tela alternativa, o velocímetro circular usa os mesmos limites e destaca
   somente a faixa ativa, como a régua horizontal da tela original. Aumentamos a
-  altura do velocímetro e da área de orientação. O percentual fica dentro da
-  barra de progresso: em preto sobre o amarelo acima de 15%; em amarelo sobre a
-  área cinza até 15%, para continuar legível quando o preenchimento é curto.
+  altura do velocímetro e da área de orientação. O percentual fica junto à
+  borda do preenchimento: em preto, logo antes do limite direito do amarelo acima
+  de 15%; em amarelo, logo depois do preenchimento e sobre o cinza até 15%.
+  Reduzimos a fonte somente quando necessário para caber na faixa amarela.
   O rótulo `VIAGEM` e a linha divisória central foram removidos.
 - O rótulo `VELOCIDADE` foi removido. Número e unidade foram elevados no bloco
   esquerdo; a barra foi ampliada, mantendo o mesmo intervalo visual entre o bloco,
