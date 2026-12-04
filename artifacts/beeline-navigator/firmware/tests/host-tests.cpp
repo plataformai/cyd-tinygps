@@ -33,6 +33,7 @@ static void reject(const std::string& raw) {
 }
 #include "telemetry-checks.h"
 #include "visual-checks.h"
+#include "alternate-page-checks.h"
 
 int main() {
   static_assert(COLOR_BACKGROUND == 0x2104, "Use neutral dark gray");
@@ -486,6 +487,7 @@ int main() {
   std::cout << "PASS: refresh limit, r0-r3, diagnostic restoration, maneuvers and advertising restart\n";
   runTelemetryChecks();
   runVisualChecks();
+  runAlternatePageChecks();
   std::cout << "All host firmware checks passed (hardware APIs simulated).\n";
   std::cout << "PASS: explicit service UUID and device name in scan response\n";
 }

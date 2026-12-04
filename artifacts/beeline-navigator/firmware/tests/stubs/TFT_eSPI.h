@@ -1,6 +1,6 @@
 #pragma once
 #include <Arduino.h>
-constexpr int TL_DATUM = 0, TC_DATUM = 1, MC_DATUM = 2;
+constexpr int TL_DATUM = 0, TC_DATUM = 1, MC_DATUM = 2, TR_DATUM = 3;
 struct TFT_eSPI {
   bool traceDrawing = false;
   int activeDatum = TL_DATUM;
@@ -12,12 +12,20 @@ struct TFT_eSPI {
   struct TextSample { std::string value; int x, y, font, color; };
   std::vector<RectSample> rectangles;
   std::vector<LineSample> horizontalLines, verticalLines;
+  struct SegmentSample { int x0, y0, x1, y1; uint16_t color; };
+  std::vector<SegmentSample> lines;
   std::vector<TextSample> textSamples;
   struct BitmapSample { int x, y, width, height; const uint8_t* data; uint16_t color; };
   std::vector<BitmapSample> bitmaps;
   void drawBitmap(int16_t x, int16_t y, const uint8_t* data,
                   int16_t width, int16_t height, uint16_t color) {
     touch(); bitmaps.push_back({x, y, width, height, data, color});
+    if (traceDrawing) {
+      trace("bitmap\t%d\t%d\t%d\t%d\t%d\t", x, y, width, height, color);
+      const int bytes = ((width + 7) / 8) * height;
+      for (int i = 0; i < bytes; ++i) trace("%02x", data[i]);
+      trace("\n");
+    }
   }
   int rotation = 1, fullDraws = 0, panelDraws = 0, calls = 0;
   int roundRectCalls = 0, activeTextColor = 0;
@@ -53,7 +61,8 @@ struct TFT_eSPI {
   }
   void drawCircle(int, int, int, int) { touch(); }
   void drawLine(int x0, int y0, int x1, int y1, int color) {
-    touch(); trace("line\t%d\t%d\t%d\t%d\t%d\n", x0, y0, x1, y1, color);
+    touch(); lines.push_back({x0, y0, x1, y1, static_cast<uint16_t>(color)});
+    trace("line\t%d\t%d\t%d\t%d\t%d\n", x0, y0, x1, y1, color);
   }
   int textWidth(const String& value, int font) { touch(); return value.length() * (font == 1 ? 6 : 8); }
   void drawFastHLine(int x, int y, int width, int color) {

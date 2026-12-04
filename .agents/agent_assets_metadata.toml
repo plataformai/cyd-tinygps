@@ -294,3 +294,17 @@ mtime_ms = 1796415480495
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/76f6d72e-ed00-480f-9017-2991372f33df/78e8559e-5c73-4d4a-a09d-c146055fa574"
 storage_version_token = "1796415499765018"
 content_type = "image/png"
+
+[[outputs]]
+id = "uTYseCaejO2lHwDt7OiXM"
+uri = "file://generated-artifacts/beeline-alternate-preview.png"
+type = "image"
+title = "Tela alternativa da ESP32 — prévia"
+description = "Render da tela alternativa com velocímetro de 35 km/h, seta de leve à direita e progresso de 58%. A renderização usa fontes representativas; o teste visual foi feito por host, não na placa física."
+logical_id = "e4ac5dfc-f46b-48eb-9839-a719f225bcfb"
+content_hash = "sha256:d64802ef813f6e1b1e9b06c7f2ce9089da3d98603f6fa1975eba744f88d10e61"
+size = 8536
+mtime_ms = 1796416509580
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/e4ac5dfc-f46b-48eb-9839-a719f225bcfb/bc8ba24d-3070-4339-9859-e481348c3901"
+storage_version_token = "1796416644469251"
+content_type = "image/png"

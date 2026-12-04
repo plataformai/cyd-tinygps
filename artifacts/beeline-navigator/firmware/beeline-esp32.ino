@@ -73,6 +73,17 @@ constexpr unsigned int ROAD_MAX_BYTES = 23, ROAD_PREFIX_BYTES = 20;
 constexpr int16_t TEXT_DISTANCE_Y = 143, TEXT_STATUS_Y = 175;
 constexpr int16_t CALIBRATION_TARGETS_X[] = {28, 292, 292};
 constexpr int16_t CALIBRATION_TARGETS_Y[] = {34, 34, 226};
+constexpr int16_t ALT_SWITCH_EDGE_WIDTH = 18;
+constexpr int16_t ALT_SWITCH_ACTIVE_HEIGHT = PANEL_TOP;
+constexpr int16_t ALT_PAGE_BOTTOM = 184;
+constexpr int16_t ALT_GAUGE_CENTER_X = 80, ALT_GAUGE_CENTER_Y = 92;
+constexpr int16_t ALT_GAUGE_RADIUS = 66;
+constexpr int16_t ALT_INSTRUCTION_CENTER_X = 240;
+constexpr int16_t ALT_PROGRESS_X = 14, ALT_PROGRESS_WIDTH = 256;
+constexpr int16_t ALT_PROGRESS_Y = 203, ALT_PROGRESS_HEIGHT = 10;
+constexpr uint32_t ROUTE_RESTART_GAP_MS = 120000;
+constexpr uint32_t ROUTE_REROUTE_MIN_INCREASE_METERS = 500;
+constexpr uint8_t ROUTE_REROUTE_INCREASE_PERCENT = 20;
 }
 static constexpr uint16_t COLOR_BACKGROUND = 0x2104;  // neutral dark gray
 static constexpr uint16_t COLOR_SURFACE = 0x1A2C;
@@ -113,12 +124,20 @@ bool serialCommandOverflow = false;
 bool screenDirty = true;
 bool speedPanelDirty = true;
 bool sidePanelDirty = true;
+bool tripProgressDirty = true;
 bool headingAvailable = false, routeAvailable = false;
 bool headingRemembered = false; // RAM only: last valid GPS course until reboot.
 bool dayMode = false; // The requested night palette remains the boot default.
+bool alternateScreenActive = false;
 float currentHeading = 0;
 uint32_t remainingMeters = 0, lastHeadingUpdateMs = 0, lastRouteUpdateMs = 0;
 uint32_t routeValidityMs = ROUTE_TIMEOUT_MS;
+bool tripProgressBaselineAvailable = false;
+uint32_t tripStartRemainingMeters = 0;
+bool previousRouteProgressAvailable = false;
+uint32_t previousRouteRemainingMeters = 0;
+bool routeUnavailableTimerActive = false;
+uint32_t routeUnavailableSinceMs = 0;
 uint32_t lastScreenUpdateMs = 0;
 int8_t pendingRotation = DEFAULT_DISPLAY_ROTATION;
 bool pendingRotationTest = false;
@@ -227,7 +246,22 @@ void toggleDayNightMode() {
   screenDirty = true;
   speedPanelDirty = true;
   sidePanelDirty = true;
+  tripProgressDirty = true;
   Serial.printf("DISPLAY_MODE=%s\n", dayMode ? "DAY" : "NIGHT");
+}
+
+bool isScreenSwitchHit(int16_t x, int16_t y) {
+  return y < Layout::ALT_SWITCH_ACTIVE_HEIGHT &&
+         x >= display.width() - Layout::ALT_SWITCH_EDGE_WIDTH;
+}
+
+void toggleNavigationScreen() {
+  alternateScreenActive = !alternateScreenActive;
+  screenDirty = true;
+  speedPanelDirty = true;
+  sidePanelDirty = true;
+  tripProgressDirty = true;
+  Serial.printf("SCREEN=%s\n", alternateScreenActive ? "ALTERNATE" : "CURRENT");
 }
 
 float normalizedHeading(float degrees) {
@@ -258,14 +292,20 @@ String remainingDistanceText() {
   return String(buffer);
 }
 
+void drawThemeToggle(uint16_t backgroundColor);
+
 void drawThemeToggle() {
+  drawThemeToggle(panelBackgroundColor());
+}
+
+void drawThemeToggle(uint16_t backgroundColor) {
   const int16_t cx = display.width() - Layout::MARGIN - Layout::THEME_ICON_EDGE;
   const int16_t cy = Layout::THEME_BUTTON_CENTER_Y;
   const uint16_t glyphColor = COLOR_THEME_ICON_GRAY;
   if (dayMode) {
     // A crescent indicates that tapping will restore the night palette.
     display.fillCircle(cx, cy, 5, glyphColor);
-    display.fillCircle(cx + 3, cy - 3, 5, panelBackgroundColor());
+    display.fillCircle(cx + 3, cy - 3, 5, backgroundColor);
     display.drawCircle(cx, cy, 5, glyphColor);
   } else {
     display.drawCircle(cx, cy, 3, glyphColor);
@@ -401,9 +441,11 @@ void pollTouchInput() {
   }
 
   int16_t x, y;
-  if (touchCalibration.map(point.x, point.y, display.width(), display.height(), x, y) &&
-      isThemeButtonHit(x, y)) {
+  if (!touchCalibration.map(point.x, point.y, display.width(), display.height(), x, y)) return;
+  if (isThemeButtonHit(x, y)) {
     toggleDayNightMode();
+  } else if (isScreenSwitchHit(x, y)) {
+    toggleNavigationScreen();
   }
 }
 
@@ -559,6 +601,248 @@ void drawSpeedPanel() {
   drawThemeToggle();
 }
 
+void drawSpeedGaugeArc(uint16_t fromKmh, uint16_t toKmh, uint16_t color) {
+  constexpr float START_DEGREES = 150.0f;
+  constexpr float SWEEP_DEGREES = 240.0f;
+  constexpr int16_t ARC_RADIUS = Layout::ALT_GAUGE_RADIUS;
+  int16_t previousX = 0, previousY = 0;
+  bool hasPrevious = false;
+  const float start = START_DEGREES + SWEEP_DEGREES * fromKmh / Layout::SCALE_MAX;
+  const float finish = START_DEGREES + SWEEP_DEGREES * toKmh / Layout::SCALE_MAX;
+  for (float degrees = start; degrees <= finish + 0.1f; degrees += 4.0f) {
+    const float angle = degrees * PI / 180.0f;
+    const int16_t x = Layout::ALT_GAUGE_CENTER_X +
+        static_cast<int16_t>(roundf(cosf(angle) * ARC_RADIUS));
+    const int16_t y = Layout::ALT_GAUGE_CENTER_Y +
+        static_cast<int16_t>(roundf(sinf(angle) * ARC_RADIUS));
+    if (hasPrevious) display.drawLine(previousX, previousY, x, y, color);
+    previousX = x;
+    previousY = y;
+    hasPrevious = true;
+  }
+  const float endAngle = finish * PI / 180.0f;
+  const int16_t endX = Layout::ALT_GAUGE_CENTER_X +
+      static_cast<int16_t>(roundf(cosf(endAngle) * ARC_RADIUS));
+  const int16_t endY = Layout::ALT_GAUGE_CENTER_Y +
+      static_cast<int16_t>(roundf(sinf(endAngle) * ARC_RADIUS));
+  if (hasPrevious) display.drawLine(previousX, previousY, endX, endY, color);
+}
+
+void drawSpeedometer() {
+  using namespace Layout;
+  display.fillRect(0, 0, 160, ALT_PAGE_BOTTOM, screenBackgroundColor());
+  display.setTextDatum(MC_DATUM);
+  display.setTextColor(COLOR_MUTED);
+  display.drawString("VELOCIDADE", ALT_GAUGE_CENTER_X, 8, 1);
+
+  const uint16_t idleArcColor = dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SPEED_HIGH;
+  drawSpeedGaugeArc(0, SCALE_MAX, idleArcColor);
+  if (speedAvailable) {
+    const uint16_t bandStart[] = {0, GREEN_LIMIT, YELLOW_LIMIT};
+    const uint16_t bandEnd[] = {GREEN_LIMIT, YELLOW_LIMIT, SCALE_MAX};
+    const int8_t active = speedBand(currentSpeedKmh);
+    drawSpeedGaugeArc(bandStart[active], bandEnd[active], highlightColor());
+  }
+
+  constexpr float START_DEGREES = 150.0f;
+  constexpr float SWEEP_DEGREES = 240.0f;
+  for (const uint16_t value : GRADUATIONS) {
+    const float angle = (START_DEGREES + SWEEP_DEGREES * value / SCALE_MAX) * PI / 180.0f;
+    const bool special = value == GREEN_LIMIT || value == YELLOW_LIMIT;
+    const uint16_t color = special ? highlightColor() : COLOR_MUTED;
+    const int16_t x1 = ALT_GAUGE_CENTER_X +
+        static_cast<int16_t>(roundf(cosf(angle) * (ALT_GAUGE_RADIUS - 7)));
+    const int16_t y1 = ALT_GAUGE_CENTER_Y +
+        static_cast<int16_t>(roundf(sinf(angle) * (ALT_GAUGE_RADIUS - 7)));
+    const int16_t x2 = ALT_GAUGE_CENTER_X +
+        static_cast<int16_t>(roundf(cosf(angle) * (ALT_GAUGE_RADIUS - (special ? 17 : 13))));
+    const int16_t y2 = ALT_GAUGE_CENTER_Y +
+        static_cast<int16_t>(roundf(sinf(angle) * (ALT_GAUGE_RADIUS - (special ? 17 : 13))));
+    display.drawLine(x1, y1, x2, y2, color);
+
+    if (value % 20 == 0 || special) {
+      const int16_t labelRadius = special ? ALT_GAUGE_RADIUS - 38 : ALT_GAUGE_RADIUS - 25;
+      const int16_t labelX = ALT_GAUGE_CENTER_X +
+          static_cast<int16_t>(roundf(cosf(angle) * labelRadius));
+      const int16_t labelY = ALT_GAUGE_CENTER_Y +
+          static_cast<int16_t>(roundf(sinf(angle) * labelRadius));
+      display.setTextColor(color);
+      display.drawString(String(value), labelX, labelY, 1);
+    }
+  }
+
+  if (speedAvailable) {
+    const float boundedSpeed = constrain(currentSpeedKmh, 0.0f, float(SCALE_MAX));
+    const float angle = (START_DEGREES + SWEEP_DEGREES * boundedSpeed / SCALE_MAX) * PI / 180.0f;
+    const int16_t tipX = ALT_GAUGE_CENTER_X +
+        static_cast<int16_t>(roundf(cosf(angle) * (ALT_GAUGE_RADIUS - 22)));
+    const int16_t tipY = ALT_GAUGE_CENTER_Y +
+        static_cast<int16_t>(roundf(sinf(angle) * (ALT_GAUGE_RADIUS - 22)));
+    display.drawLine(ALT_GAUGE_CENTER_X, ALT_GAUGE_CENTER_Y, tipX, tipY, mainTextColor());
+  }
+
+  // The readout masks the needle hub for legibility, without allocating a buffer.
+  display.fillRect(ALT_GAUGE_CENTER_X - 25, ALT_GAUGE_CENTER_Y - 20, 50, 43,
+                   screenBackgroundColor());
+  display.setTextColor(speedAvailable ? mainTextColor() : COLOR_MUTED);
+  display.drawString(speedAvailable
+        ? String(static_cast<int>(roundf(currentSpeedKmh))) : "--",
+      ALT_GAUGE_CENTER_X, ALT_GAUGE_CENTER_Y - 2, 4);
+  display.setTextColor(COLOR_MUTED);
+  display.drawString("km/h", ALT_GAUGE_CENTER_X, ALT_GAUGE_CENTER_Y + 22, 1);
+}
+
+String compactRoad(const String& source, int16_t maxWidth, int font) {
+  String road = source;
+  while (road.length() > 0 && display.textWidth(road, font) > maxWidth) {
+    road = road.substring(0, road.length() - 1);
+  }
+  if (road != source && road.length() > 3) {
+    road = road.substring(0, road.length() - 3) + "...";
+  }
+  return road;
+}
+
+void drawCompactGuidanceText(const String& text) {
+  const int16_t maxWidth = 142;
+  uint16_t offset = 0;
+  uint8_t line = 0;
+  display.setTextDatum(MC_DATUM);
+  display.setTextColor(mainTextColor());
+  while (offset < text.length() && line < 5) {
+    uint16_t end = offset;
+    uint16_t lastSpace = offset;
+    while (end < text.length() &&
+           display.textWidth(text.substring(offset, end + 1), 1) <= maxWidth) {
+      if (text.c_str()[end] == ' ') lastSpace = end;
+      ++end;
+    }
+    if (end == offset) ++end;
+    if (end < text.length() && lastSpace > offset) end = lastSpace;
+    String fragment = text.substring(offset, end);
+    if (line == 4 && end < text.length()) {
+      while (fragment.length() > 0 &&
+             display.textWidth(fragment + "...", 1) > maxWidth) {
+        fragment = fragment.substring(0, fragment.length() - 1);
+      }
+      fragment += "...";
+    }
+    display.drawString(fragment, Layout::ALT_INSTRUCTION_CENTER_X, 34 + line * 14, 1);
+    offset = end;
+    while (offset < text.length() && text.c_str()[offset] == ' ') ++offset;
+    ++line;
+  }
+}
+
+void drawAlternativeInstruction() {
+  using namespace Layout;
+  const int16_t left = display.width() / 2;
+  const int16_t centerX = ALT_INSTRUCTION_CENTER_X;
+  display.fillRect(left, 0, display.width() - left, ALT_PAGE_BOTTOM,
+                   screenBackgroundColor());
+  display.drawFastVLine(left, 12, ALT_PAGE_BOTTOM - 24, COLOR_SPEED_HIGH);
+  display.setTextDatum(MC_DATUM);
+  display.setTextColor(COLOR_MUTED);
+  display.drawString(hasNavigationInstruction && currentInstruction.maneuver == "text"
+                         ? "ORIENTACAO DO MAPS" : "PROXIMA DIRECAO",
+                     centerX, 8, 1);
+
+  if (!hasNavigationInstruction) {
+    display.setTextColor(COLOR_MUTED);
+    display.drawString("Aguardando", centerX, 68, 2);
+    display.drawString("instrucao", centerX, 91, 2);
+    display.drawString("do app Android", centerX, 115, 1);
+    return;
+  }
+
+  if (currentInstruction.maneuver == "text") {
+    drawCompactGuidanceText(currentInstruction.road);
+  } else if (currentInstruction.maneuver == "merge") {
+    display.setTextColor(highlightColor());
+    display.drawString("SIGA NA", centerX, 66, 2);
+    display.drawString("CONVERGENCIA", centerX, 91, 2);
+  } else {
+    const int8_t index = maneuverIconIndex(currentInstruction.maneuver);
+    if (index < 0) {
+      display.setTextColor(COLOR_MUTED);
+      display.drawString("?", centerX, 74, 4);
+    } else {
+      const int16_t iconX = centerX - NavigationFont::kWidth / 2;
+      if (NavigationFont::kHasSecondary[index]) {
+        display.drawBitmap(iconX, 25, NavigationFont::kSecondaryMasks[index],
+                           NavigationFont::kWidth, NavigationFont::kHeight, COLOR_MUTED);
+      }
+      display.drawBitmap(iconX, 25, NavigationFont::kMasks[index],
+                         NavigationFont::kWidth, NavigationFont::kHeight, highlightColor());
+    }
+  }
+
+  display.setTextColor(currentInstruction.distanceAvailable ? mainTextColor() : COLOR_MUTED);
+  display.drawString(currentInstruction.distanceAvailable
+                         ? String(currentInstruction.distanceMeters) + " m" : "-- m",
+                     centerX, 134, 2);
+  if (currentInstruction.road.length() > 0 && currentInstruction.maneuver != "text") {
+    display.setTextColor(COLOR_MUTED);
+    display.drawString(compactRoad(currentInstruction.road, 142, 1), centerX, 164, 1);
+  }
+}
+
+bool tripProgressPercent(uint8_t& percent) {
+  if (!routeAvailable || !tripProgressBaselineAvailable || tripStartRemainingMeters == 0) {
+    return false;
+  }
+  if (remainingMeters == 0) {
+    percent = 100;
+    return true;
+  }
+  if (remainingMeters >= tripStartRemainingMeters) {
+    percent = 0;
+    return true;
+  }
+  const uint32_t progressed = tripStartRemainingMeters - remainingMeters;
+  percent = static_cast<uint8_t>((static_cast<uint64_t>(progressed) * 100) /
+                                 tripStartRemainingMeters);
+  return true;
+}
+
+void drawTripProgress() {
+  using namespace Layout;
+  const int16_t y = ALT_PAGE_BOTTOM;
+  display.fillRect(0, y, display.width(), display.height() - y, screenBackgroundColor());
+  uint8_t percent = 0;
+  const bool available = tripProgressPercent(percent);
+  display.setTextDatum(MC_DATUM);
+  display.setTextColor(available ? mainTextColor() : COLOR_MUTED);
+  display.drawString(available ? String("VIAGEM ") + String(percent) + "%"
+                               : "VIAGEM --%",
+                     display.width() / 2 - 15, 187, 2);
+
+  display.fillRect(ALT_PROGRESS_X, ALT_PROGRESS_Y, ALT_PROGRESS_WIDTH,
+                   ALT_PROGRESS_HEIGHT, dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SURFACE);
+  if (available && percent > 0) {
+    const int16_t progressWidth = static_cast<int16_t>(
+        static_cast<uint32_t>(ALT_PROGRESS_WIDTH) * percent / 100);
+    display.fillRect(ALT_PROGRESS_X, ALT_PROGRESS_Y, progressWidth,
+                     ALT_PROGRESS_HEIGHT, highlightColor());
+  }
+  display.setTextColor(COLOR_MUTED);
+  display.drawString("INICIO", ALT_PROGRESS_X, 225, 1);
+  display.setTextDatum(TR_DATUM);
+  display.drawString("DESTINO", ALT_PROGRESS_X + ALT_PROGRESS_WIDTH, 225, 1);
+  drawThemeToggle(screenBackgroundColor());
+}
+
+void drawAlternativeScreen() {
+  using namespace Layout;
+  drawBackground();
+  drawSpeedometer();
+  drawAlternativeInstruction();
+  drawTripProgress();
+  // A narrow edge cue marks the alternate-page touch target without covering content.
+  display.drawFastVLine(display.width() - 1, 12, ALT_PAGE_BOTTOM - 24,
+                        dayMode ? COLOR_DAY_AMBER : COLOR_SPEED_HIGH);
+}
+
 void drawOrientationCheck(bool rotationTest) {
   const int16_t width = display.width();
   const int16_t height = display.height();
@@ -701,6 +985,11 @@ void renderInstruction(const NavigationInstruction& instruction) {
 void drawCurrentScreen() {
   if (touchCalibrationActive) {
     drawTouchCalibrationScreen();
+    return;
+  }
+  if (alternateScreenActive && display.width() == DISPLAY_LANDSCAPE_WIDTH &&
+      display.height() == DISPLAY_LANDSCAPE_HEIGHT) {
+    drawAlternativeScreen();
     return;
   }
   if (hasNavigationInstruction) {
@@ -862,6 +1151,43 @@ int16_t speedMarker(float kmh) {
       constrain(kmh, 0.0f, float(Layout::SCALE_MAX)) / Layout::SCALE_MAX);
 }
 
+void updateTripProgress(uint32_t meters, bool available, uint32_t now) {
+  if (!available) {
+    if (!routeUnavailableTimerActive) {
+      routeUnavailableSinceMs = now;
+      routeUnavailableTimerActive = true;
+    }
+    tripProgressDirty = true;
+    return;
+  }
+
+  bool resetBaseline = tripProgressBaselineAvailable &&
+      routeUnavailableTimerActive &&
+      static_cast<uint32_t>(now - routeUnavailableSinceMs) >= Layout::ROUTE_RESTART_GAP_MS;
+  if (tripProgressBaselineAvailable && previousRouteProgressAvailable) {
+    if (previousRouteRemainingMeters == 0 && meters > 0) {
+      resetBaseline = true;
+    } else if (meters > previousRouteRemainingMeters) {
+      const uint32_t increase = meters - previousRouteRemainingMeters;
+      const uint32_t percentageThreshold =
+          previousRouteRemainingMeters * Layout::ROUTE_REROUTE_INCREASE_PERCENT / 100;
+      const uint32_t threshold =
+          percentageThreshold > Layout::ROUTE_REROUTE_MIN_INCREASE_METERS
+          ? percentageThreshold : Layout::ROUTE_REROUTE_MIN_INCREASE_METERS;
+      if (increase >= threshold) resetBaseline = true;
+    }
+  }
+
+  if (!tripProgressBaselineAvailable || resetBaseline) {
+    tripProgressBaselineAvailable = meters > 0;
+    tripStartRemainingMeters = meters;
+  }
+  previousRouteRemainingMeters = meters;
+  previousRouteProgressAvailable = true;
+  routeUnavailableTimerActive = false;
+  tripProgressDirty = true;
+}
+
 void processPendingCommands() {
   PendingNavigation navigation = {};
   PendingSpeed speed = {};
@@ -930,13 +1256,15 @@ void processPendingCommands() {
     lastHeadingUpdateMs = heading.receivedAtMs;
   }
   if (takeRoute) {
+    const uint32_t now = millis();
     const bool available = route.available &&
-        static_cast<uint32_t>(millis() - route.receivedAtMs) < route.ttlMs;
+        static_cast<uint32_t>(now - route.receivedAtMs) < route.ttlMs;
     if (routeAvailable != available || (available && remainingMeters != route.meters)) sidePanelDirty = true;
     routeAvailable = available;
     remainingMeters = available ? route.meters : 0;
     lastRouteUpdateMs = route.receivedAtMs;
     routeValidityMs = route.ttlMs;
+    updateTripProgress(route.meters, available, now);
   }
 }
 
@@ -1021,11 +1349,17 @@ void loop() {
     routeAvailable = false;
     remainingMeters = 0;
     sidePanelDirty = true;
+    updateTripProgress(0, false, now);
   }
   if (!orientationCheckActive &&
       static_cast<uint32_t>(now - lastScreenUpdateMs) >= SCREEN_UPDATE_INTERVAL_MS &&
-      (screenDirty || speedPanelDirty || sidePanelDirty)) {
+       (screenDirty || speedPanelDirty || sidePanelDirty || tripProgressDirty)) {
     if (screenDirty) drawCurrentScreen();
+    else if (alternateScreenActive && display.width() == DISPLAY_LANDSCAPE_WIDTH &&
+             display.height() == DISPLAY_LANDSCAPE_HEIGHT) {
+      if (speedPanelDirty) drawSpeedometer();
+      if (tripProgressDirty) drawTripProgress();
+    }
     else {
       if (speedPanelDirty) drawSpeedPanel();
       if (sidePanelDirty) drawSidePanel();
@@ -1033,6 +1367,7 @@ void loop() {
     screenDirty = false;
     speedPanelDirty = false;
     sidePanelDirty = false;
+    tripProgressDirty = false;
     lastScreenUpdateMs = now;
   }
   yield();

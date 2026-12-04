@@ -62,11 +62,12 @@ pacotes-fonte, não binários compilados.
   não se estima rumo parado e não se muda para magnetômetro.
 
 `scripts/render-beeline-preview.py` compila um capturador do sketch real
-(`firmware/tests/render-preview.cpp`) e renderiza suas primitivas em quatro
-cenários. A imagem resultante usa posições e cores RGB565 do firmware, mas
-fontes de desktop representativas: não é fotografia do painel. Requer Pillow,
-g++ e `ARDUINOJSON_DIR` apontando para ArduinoJson 7.x. A saída fica em
-`generated-artifacts/beeline-validacao-visual.png`.
+(`firmware/tests/render-preview.cpp`) e renderiza suas primitivas em seis
+cenários, incluindo a tela alternativa. A imagem resultante usa posições e
+cores RGB565 do firmware, mas fontes de desktop representativas: não é
+fotografia do painel. Requer Pillow, g++ e `ARDUINOJSON_DIR` apontando para
+ArduinoJson 7.x. As saídas ficam em `generated-artifacts/`, incluindo
+`beeline-alternate-preview.png` e `beeline-validacao-visual.png`.
 
 ## Preparar
 
@@ -97,7 +98,7 @@ g++ e `ARDUINOJSON_DIR` apontando para ArduinoJson 7.x. A saída fica em
    32.
 
 4. Extraia `beeline-firmware.zip` inteiro e abra `beeline-esp32/beeline-esp32.ino`. **Mantenha `navigation-font.h` e `touch-calibration.h` na mesma pasta do `.ino`**: eles contêm os ícones e o cálculo de calibração do touch. O ZIP também inclui `LICENSE-font.txt` e este README. A pasta e o `.ino` têm o mesmo nome, como o Arduino IDE exige. Selecione **ESP32 Dev Module** e envie o sketch. `display.setRotation()` é aplicado no primeiro ciclo do loop. A tela de abertura amarela aparece por 1,2 segundo sem bloquear a inicialização do BLE; largura e altura continuam disponíveis no Monitor Serial.
-5. Na primeira inicialização, toque no centro dos três alvos de calibração. A calibração é salva na NVS da própria placa e só será repetida se for apagada ou se a rotação do display mudar. Depois, toque no ícone sol/lua no canto inferior direito para alternar entre noite e dia. O modo noturno continua sendo o padrão após reiniciar.
+5. Na primeira inicialização, toque no centro dos três alvos de calibração. A calibração é salva na NVS da própria placa e só será repetida se for apagada ou se a rotação do display mudar. Depois, toque no ícone sol/lua no canto inferior direito para alternar entre noite e dia. O modo noturno continua sendo o padrão após reiniciar. Na rotação paisagem 320 × 240, toque na faixa da borda direita acima do painel inferior para alternar entre a tela original e a tela alternativa; a área do ícone sol/lua continua exclusiva para o tema.
 6. Abra o monitor serial em `115200` baud. O resultado esperado inclui `PetitGPS-ESP32 ready` e, na primeira passagem do loop com a rotação padrão `1`, `[INFO] Rotacao aplicada: 1 (Largura=320 Altura=240)`.
 7. Para testar a orientação sem recompilar, configure o monitor serial para **Nova linha** (ou **Ambos NL e CR**) e envie `r0`, `r1`, `r2` ou `r3`. O firmware mostra a rotação e a resolução selecionadas por 1,2 segundo, e depois restaura a tela de navegação ou espera. Em geral, `r0` e `r2` são retrato (240 x 320), enquanto `r1` e `r3` são paisagem (320 x 240); a posição visual pode variar conforme a montagem da placa. Escolha a orientação correta e altere `DEFAULT_DISPLAY_ROTATION` para esse valor antes de gravar a versão definitiva. O teste é temporário: reiniciar a placa restaura esse valor padrão.
 8. Se nenhuma rotação resultar em `320 x 240`, confira se `User_Setup_Select.h` seleciona o `User_Setup.h` que você editou, o driver e os pinos da revisão exata da placa. A configuração acima corresponde à placa do usuário que já foi confirmada; outras revisões podem usar um controlador diferente. CS/DC trocados ou driver incorreto normalmente causam falha, imagem corrompida ou ausência de imagem; não são um mecanismo confiável de fallback para retrato. O firmware usa uma única instância global do display.
@@ -164,10 +165,22 @@ Os UUIDs e os comandos anteriores não mudaram. Os novos comandos também são J
 - Há **quatro posições independentes** de armazenamento pendente: navegação, velocidade, rumo e distância restante. Em cada tipo, a última mensagem válida recebida substitui a anterior ainda pendente. Mensagens intermediárias podem ser combinadas; não há fila crescente nem garantia de exibir cada amostra. Uma rajada de velocidade nunca elimina os outros tipos. Uma leitura `valid:false` tem a mesma prioridade de chegada de qualquer outra leitura do mesmo tipo.
 - Uma seção crítica entre os núcleos protege somente cópias das estruturas fixas e flags. Strings dinâmicas, logs, estado visível e TFT pertencem ao loop principal. Cada passagem consome no máximo uma mensagem de cada tipo e 16 bytes seriais.
 - O painel normal é atualizado no máximo uma vez por 100 ms (10 Hz), somente quando necessário. Navegação compara ângulo visível, distância disponível, distância e texto truncado da via; velocidade compara disponibilidade, número arredondado e posição do marcador. Uma leitura repetida renova o prazo de validade sem forçar desenho.
-- Alterar somente a velocidade redesenha somente o painel inferior. Rumo e distância restante redesenham somente a coluna direita. Alterar a navegação ainda exige desenho da tela inteira; estas melhorias reduzem trabalho redundante, mas não prometem eliminar toda cintilação.
+- Na tela original, velocidade redesenha somente o painel inferior; rumo e distância restante redesenham somente a coluna direita. Na alternativa, velocidade redesenha o velocímetro e a rota redesenha somente a barra de progresso. Alterar a próxima instrução ainda redesenha a tela inteira; essas atualizações parciais reduzem trabalho, mas não prometem eliminar toda cintilação.
 - O modo noturno padrão usa a área principal cinza-escura e a faixa inferior preta, sem linha divisória azul; o aviso de conexão não tem contorno. O modo diurno troca os fundos escuros por branco, os textos brancos por preto e o amarelo claro por amarelo escuro. Cinzas e amarelos intermediários permanecem iguais. O ícone sol/lua no canto inferior direito alterna os modos; a escolha fica em RAM e reiniciar restaura noite. Não há framebuffer adicional alocado.
 - `r0`–`r3` continuam disponíveis. A última rotação completa recebida em uma passagem é aplicada pelo loop e mostra o diagnóstico por 1,2 segundo, fora do limite normal de atualização. Comandos longos são descartados até a próxima quebra de linha. Durante o diagnóstico, navegação e velocidade continuam sendo processadas sem substituir a tela temporária; ao terminar, a última navegação e a disponibilidade atual da velocidade são restauradas.
 - Coordenadas e limites do painel ficam em `Layout`. O modo de diagnóstico em retrato preserva o preenchimento sólido e não altera o setup do display.
+
+## Tela alternativa de navegação
+
+A tela original continua sendo a tela inicial e mantém a bússola, a distância ao destino e a régua horizontal. Um toque na borda direita, na parte superior, alterna para a nova tela; outro toque na mesma área retorna. O controle fica desativado durante a calibração do touch e o diagnóstico temporário de rotação. O controle de tema permanece no canto inferior direito, fora da zona de alternância.
+
+A tela alternativa mostra um velocímetro circular de 0–140 km/h no lado esquerdo, a próxima orientação no lado direito e o progresso da viagem na parte inferior. A escala reutiliza as marcas de 20 km/h e os destaques de 50/100 km/h. A orientação reutiliza diretamente as máscaras TTF já embutidas, inclusive camadas secundárias; instruções textuais são quebradas em linhas, convergências sem glifo confirmado usam texto e comandos sem ícone continuam sem direção inventada. A bússola e a distância total não aparecem nessa tela.
+
+O progresso começa em 0% na primeira distância restante positiva e válida. As leituras seguintes calculam o avanço em relação a essa distância; a tela limita o resultado entre 0% e 100%, e uma distância válida de 0 m chega a 100%. Sem uma distância inicial positiva, ou enquanto a rota está indisponível/expirada, mostra `VIAGEM --%` e deixa a barra vazia. A perda temporária da rota não apaga imediatamente a referência: ao retornar, ela é mantida por até 120 segundos. Uma leitura que volta depois desse intervalo inicia outra viagem. A chegada em 0 m seguida de nova distância positiva também inicia outra viagem.
+
+O protocolo atual não contém identificador de rota. Para detectar recálculos sem alterar BLE, uma subida da distância restante de pelo menos o maior valor entre 500 m e 20% da leitura anterior reinicia a referência em 0%. Subidas menores são tratadas como variação da mesma rota e o progresso continua limitado, sem ficar negativo. Isso é uma heurística: uma rota nova muito curta, iniciada sem intervalo após outra, pode não ser distinguida com certeza. O app Android e o formato dos pacotes não foram alterados.
+
+As partes visíveis são redesenhadas separadamente quando velocidade ou progresso mudam; não foi criado sprite ou framebuffer. O host-test exercita alternância, tema, calibração/diagnóstico, escala, manobra, dados ausentes e progresso; o teste em placa real ainda deve confirmar o toque na borda, legibilidade e ausência de artefatos no TFT.
 
 ## Display e variantes da placa
 
