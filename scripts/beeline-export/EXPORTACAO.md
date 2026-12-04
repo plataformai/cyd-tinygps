@@ -91,8 +91,11 @@ O modelo `scripts/beeline-export/eas.json` deve manter:
 Não adicionar `EAS_PNPM_FILTER_WORKSPACE`. O perfil e o identificador
 `app.beeline.navigator` são específicos da cópia Android exportada; não altere o
 identificador nem remova permissões necessárias ao BLE, à localização em
-segundo plano ou ao serviço de notificações. Não inclua `projectId` de outra
-conta Expo nem credenciais no pacote.
+segundo plano ou ao serviço de notificações. O exportador acrescenta o owner
+`piposynco-team` e o `projectId` público
+`ee288c28-faa0-4bae-91d9-5afa87c575b2`, pertencentes ao projeto EAS
+`@piposynco-team/beeline-navigator`. Preserve esses valores ao gerar o ZIP; nunca
+inclua credenciais.
 
 ## Validar o ZIP gerado
 
@@ -132,33 +135,19 @@ checks adicionais do Android gerado podem ser feitos com
 Eles verificam o manifest gerado, o ID Android, o autolinking e o bundle Hermes.
 Não equivalem a compilar/assinar um APK nem a testá-lo num telefone físico.
 
-## Passo a passo do usuário: gerar o APK com EAS
+## Projeto EAS vinculado
 
-1. Extraia o ZIP para uma pasta nova. Abra um terminal **na raiz que contém
-   `package.json`**. Não crie um projeto vazio no Android Studio nem copie os
-   arquivos para outro projeto.
-2. Instale Node `22.13.0` e npm compatível. Rode
-   `npm install --registry=https://registry.npmjs.org`; isso cria
-   `package-lock.json` na cópia local, não no ZIP.
-3. Confira a compatibilidade Expo com `npx expo install --check`. Também é
-   recomendado executar `npm run typecheck` e `npx --yes expo-doctor@1.21.5`.
-4. Inicialize Git com `git init`, use a sua própria conta com
-   `npx eas-cli@latest login` e vincule/crie o projeto Expo com
-   `npx eas-cli@latest init`.
-5. O `eas init` pode atualizar `app.json` com o ID do projeto da sua conta.
-   Configure a identidade Git se solicitada, adicione e faça commit da
-   configuração e do lockfile gerado:
-   `git add .` e `git commit -m "Initial PetitGPS Android project"`.
-6. Gere o APK de teste interno com
-   `npx eas-cli@latest build -p android --profile preview`.
-7. Baixe o APK indicado pelo EAS e instale no telefone, autorizando a origem do
-   arquivo nas configurações do Android. A primeira instalação usa o novo ID
-   `app.beeline.navigator` e não herda dados ou permissões da instalação antiga.
+O projeto EAS existente é `@piposynco-team/beeline-navigator`, com ID público
+`ee288c28-faa0-4bae-91d9-5afa87c575b2`. O perfil `preview` está configurado para
+APK Android de distribuição interna. Para iniciar uma nova build, abra o projeto
+no Expo dashboard e selecione Android e `preview`.
 
-O EAS exige repositório Git inicializado e commit antes de iniciar a build. O
-projeto Expo deve pertencer à própria conta do usuário. A build pode usar cota ou
-gerar custos da conta; confira antes de executá-la. Este agente apenas prepara e
-valida o ZIP e não faz login, vincula contas nem inicia a build EAS.
+A vinculação no `app.json` não envia o conteúdo do ZIP ao repositório conectado ao
+EAS. Antes de gerar o APK, confirme que a origem da build contém a versão mais
+recente do pacote exportado. A build pode consumir cota ou gerar custos da conta.
+O primeiro APK com o identificador `app.beeline.navigator` é uma instalação
+separada de `com.anonymous.beelinenavigator` e não herda os dados ou permissões
+da instalação antiga.
 
 Para compilar localmente, Android Studio, Android SDK e JDK são necessários.
 Depois da instalação inicial, rode `npx expo prebuild --platform android` e abra

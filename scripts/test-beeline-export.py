@@ -206,6 +206,9 @@ class StandaloneExportTests(unittest.TestCase):
         config = self.obj("app.json")["expo"]
         self.assertEqual(config["android"]["package"], "app.beeline.navigator")
         self.assertEqual(config["name"], "PetitGPS")
+        self.assertEqual(config["owner"], "piposynco-team")
+        self.assertEqual(config["extra"]["eas"]["projectId"],
+                         "ee288c28-faa0-4bae-91d9-5afa87c575b2")
         blocked = config["android"]["blockedPermissions"]
         self.assertIn("android.permission.RECORD_AUDIO", blocked)
         self.assertIn("android.permission.READ_EXTERNAL_STORAGE", blocked)
@@ -226,9 +229,9 @@ class StandaloneExportTests(unittest.TestCase):
         readme = self.text("README.md")
         self.assertIn("npm install --registry=https://registry.npmjs.org", readme)
         self.assertIn("npx expo install --check", readme)
-        self.assertIn("git init", readme)
-        self.assertIn("git commit", readme)
-        self.assertIn("eas-cli@latest build -p android --profile preview", readme)
+        self.assertIn("@piposynco-team/beeline-navigator", readme)
+        self.assertIn("perfil `preview`", readme)
+        self.assertNotIn("eas-cli", readme)
 
 
 @unittest.skipUnless(ANDROID_PROJECT, "Set BEELINE_VERIFY_DIR after prebuild/export")

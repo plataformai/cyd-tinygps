@@ -110,27 +110,16 @@ problema de rede de uma falha de código.
 
 ## Gerar APK na nuvem com EAS
 
-Não é preciso ter Android Studio para esta opção. É necessária uma conta Expo;
-a build pode consumir a cota ou gerar custo conforme o plano da conta.
+Este pacote já está vinculado ao projeto `@piposynco-team/beeline-navigator` da
+conta Expo do PetitGPS. O `app.json` contém o `owner` e o `projectId`; não crie nem
+vincule um segundo projeto para este pacote.
 
-```sh
-git init
-npx eas-cli@latest login
-npx eas-cli@latest init
-git add .
-git commit -m "Initial PetitGPS Android project"
-npx eas-cli@latest build -p android --profile preview
-```
-
-No `init`, crie/vincule um projeto **da sua própria conta** e mantenha as
-configurações do perfil preview no `eas.json`. A CLI pode adicionar o projectId ao
-app.json; faça o commit depois dessa etapa, incluindo o `package-lock.json` local
-gerado pelo `npm install`. O EAS Build precisa de um repositório Git inicializado e
-com ao menos um commit. Se o Git solicitar uma identidade, configure-a localmente.
-Não há projectId de outra pessoa nem credenciais neste pacote.
-O perfil preview pede distribuição interna e saída APK. Baixe o APK no endereço
-fornecido ao final pelo EAS e instale no telefone autorizando a origem do arquivo.
-Nenhuma build EAS foi iniciada automaticamente para preparar este ZIP.
+No Expo dashboard, abra o projeto PetitGPS e inicie uma build Android usando o
+perfil `preview` do `eas.json`. Esse perfil gera APK para distribuição interna.
+Antes da build, confirme que o código-fonte enviado ao EAS inclui este pacote
+exportado e as alterações que deseja testar: configurar a vinculação não envia o
+ZIP nem inicia uma build. O EAS pode consumir cota ou gerar custo conforme o
+plano da conta.
 
 ## Gerar APK localmente com Android Studio
 

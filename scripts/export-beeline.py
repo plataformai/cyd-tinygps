@@ -26,6 +26,8 @@ STAGE = OUTPUT / "beeline-apk"
 LOCK = TEMPLATES / "package-lock.json"
 COPY_DIRS = ("app", "assets", "components", "constants", "hooks", "lib", "modules", "plugins")
 COPY_FILES = ("metro.config.js", ".gitignore")
+EAS_OWNER = "piposynco-team"
+EAS_PROJECT_ID = "ee288c28-faa0-4bae-91d9-5afa87c575b2"
 
 # Audited in source code, app plugins, and Expo peer dependencies. expo-symbols
 # is an optional Router peer, not required by this app's Stack-only navigation.
@@ -153,6 +155,8 @@ def export(refresh=False):
     (STAGE / "expo-env.d.ts").write_text('/// <reference types="expo/types" />\n')
     write_json(STAGE / "package.json", package)
     config = read_json(APP / "app.json")
+    config["expo"]["owner"] = EAS_OWNER
+    config["expo"].setdefault("extra", {}).setdefault("eas", {})["projectId"] = EAS_PROJECT_ID
     config["expo"]["android"]["package"] = "app.beeline.navigator"
     config["expo"]["android"]["blockedPermissions"] = [
         "android.permission.RECORD_AUDIO",
