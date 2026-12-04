@@ -78,6 +78,7 @@ constexpr int16_t ALT_SWITCH_ACTIVE_HEIGHT = PANEL_TOP;
 constexpr int16_t ALT_PAGE_BOTTOM = 194;
 constexpr int16_t ALT_GAUGE_CENTER_X = 80, ALT_GAUGE_CENTER_Y = 98;
 constexpr int16_t ALT_GAUGE_RADIUS = 78;
+constexpr uint8_t ALT_ACTIVE_ARC_THICKNESS = 4;
 constexpr int16_t ALT_INSTRUCTION_CENTER_X = 240;
 constexpr int16_t ALT_PROGRESS_X = 14, ALT_PROGRESS_WIDTH = 256;
 constexpr int16_t ALT_PROGRESS_Y = 202, ALT_PROGRESS_HEIGHT = 18;
@@ -611,31 +612,34 @@ void drawSpeedPanel() {
   drawThemeToggle();
 }
 
-void drawSpeedGaugeArc(uint16_t fromKmh, uint16_t toKmh, uint16_t color) {
+void drawSpeedGaugeArc(uint16_t fromKmh, uint16_t toKmh, uint16_t color,
+                       uint8_t thickness = 1) {
   constexpr float START_DEGREES = 150.0f;
   constexpr float SWEEP_DEGREES = 240.0f;
-  constexpr int16_t ARC_RADIUS = Layout::ALT_GAUGE_RADIUS;
-  int16_t previousX = 0, previousY = 0;
-  bool hasPrevious = false;
   const float start = START_DEGREES + SWEEP_DEGREES * fromKmh / Layout::SCALE_MAX;
   const float finish = START_DEGREES + SWEEP_DEGREES * toKmh / Layout::SCALE_MAX;
-  for (float degrees = start; degrees <= finish + 0.1f; degrees += 4.0f) {
-    const float angle = degrees * PI / 180.0f;
-    const int16_t x = Layout::ALT_GAUGE_CENTER_X +
-        static_cast<int16_t>(roundf(cosf(angle) * ARC_RADIUS));
-    const int16_t y = Layout::ALT_GAUGE_CENTER_Y +
-        static_cast<int16_t>(roundf(sinf(angle) * ARC_RADIUS));
-    if (hasPrevious) display.drawLine(previousX, previousY, x, y, color);
-    previousX = x;
-    previousY = y;
-    hasPrevious = true;
+  for (uint8_t layer = 0; layer < thickness; ++layer) {
+    const float radius = Layout::ALT_GAUGE_RADIUS - layer;
+    int16_t previousX = 0, previousY = 0;
+    bool hasPrevious = false;
+    for (float degrees = start; degrees <= finish + 0.1f; degrees += 4.0f) {
+      const float angle = degrees * PI / 180.0f;
+      const int16_t x = Layout::ALT_GAUGE_CENTER_X +
+          static_cast<int16_t>(roundf(cosf(angle) * radius));
+      const int16_t y = Layout::ALT_GAUGE_CENTER_Y +
+          static_cast<int16_t>(roundf(sinf(angle) * radius));
+      if (hasPrevious) display.drawLine(previousX, previousY, x, y, color);
+      previousX = x;
+      previousY = y;
+      hasPrevious = true;
+    }
+    const float endAngle = finish * PI / 180.0f;
+    const int16_t endX = Layout::ALT_GAUGE_CENTER_X +
+        static_cast<int16_t>(roundf(cosf(endAngle) * radius));
+    const int16_t endY = Layout::ALT_GAUGE_CENTER_Y +
+        static_cast<int16_t>(roundf(sinf(endAngle) * radius));
+    if (hasPrevious) display.drawLine(previousX, previousY, endX, endY, color);
   }
-  const float endAngle = finish * PI / 180.0f;
-  const int16_t endX = Layout::ALT_GAUGE_CENTER_X +
-      static_cast<int16_t>(roundf(cosf(endAngle) * ARC_RADIUS));
-  const int16_t endY = Layout::ALT_GAUGE_CENTER_Y +
-      static_cast<int16_t>(roundf(sinf(endAngle) * ARC_RADIUS));
-  if (hasPrevious) display.drawLine(previousX, previousY, endX, endY, color);
 }
 
 void drawSpeedometer() {
@@ -651,7 +655,8 @@ void drawSpeedometer() {
     const uint16_t bandStart[] = {0, GREEN_LIMIT, YELLOW_LIMIT};
     const uint16_t bandEnd[] = {GREEN_LIMIT, YELLOW_LIMIT, SCALE_MAX};
     const int8_t active = speedBand(currentSpeedKmh);
-    drawSpeedGaugeArc(bandStart[active], bandEnd[active], activeSpeedBandColor());
+    drawSpeedGaugeArc(bandStart[active], bandEnd[active], activeSpeedBandColor(),
+                      ALT_ACTIVE_ARC_THICKNESS);
   }
 
   constexpr float START_DEGREES = 150.0f;

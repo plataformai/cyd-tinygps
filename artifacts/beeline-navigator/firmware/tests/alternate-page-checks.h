@@ -154,6 +154,7 @@ static void runAlternatePageChecks() {
       }));
   assert(ALT_GAUGE_RADIUS > 66 && ALT_GAUGE_CENTER_Y == 98 &&
          ALT_PAGE_BOTTOM == 194);
+  assert(ALT_ACTIVE_ARC_THICKNESS == 4);
   assert(std::any_of(display.rectangles.begin(), display.rectangles.end(),
       [](const auto& rect) {
         return rect.x == ALT_PROGRESS_X && rect.y == ALT_PROGRESS_Y &&
@@ -180,6 +181,8 @@ static void runAlternatePageChecks() {
     assert(speedBand(speed) == expectedBand);
     assert(std::any_of(display.lines.begin(), display.lines.end(),
         [](const auto& line) { return line.color == activeSpeedBandColor(); }));
+    assert(std::count_if(display.lines.begin(), display.lines.end(),
+        [](const auto& line) { return line.color == activeSpeedBandColor(); }) > 50);
     assert(std::any_of(display.lines.begin(), display.lines.end(),
         [](const auto& line) {
           return line.x0 == ALT_GAUGE_CENTER_X && line.y0 == ALT_GAUGE_CENTER_Y &&

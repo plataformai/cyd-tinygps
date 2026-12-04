@@ -44,7 +44,8 @@ pacotes-fonte, não binários compilados.
   usam `COLOR_SPEED_HIGH`. Sem velocidade válida, todas ficam na cor fraca.
   A indicação visual é limitada a 140; o número pode continuar acima de 140.
 - Na tela alternativa, o velocímetro circular usa os mesmos limites e destaca
-  somente a faixa ativa, como a régua horizontal da tela original. Aumentamos a
+  somente a faixa ativa, como a régua horizontal da tela original. Esse arco
+  ativo tem quatro traços concêntricos para ficar mais visível. Aumentamos a
   altura do velocímetro e da área de orientação. O percentual fica junto à
   borda do preenchimento: em preto, logo antes do limite direito do amarelo acima
   de 15%; em amarelo, logo depois do preenchimento e sobre o cinza até 15%.
