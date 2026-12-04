@@ -99,6 +99,7 @@ static constexpr uint16_t COLOR_SPEED_MIDDLE = 0xB4A4;
 static constexpr uint16_t COLOR_SPEED_HIGH = 0x7B24;
 static constexpr uint16_t COLOR_TEXT = 0xFFFF;
 static constexpr uint16_t COLOR_MUTED = 0x9DB1;
+static constexpr uint16_t COLOR_GAUGE_MARKER = 0x7BEF;
 static constexpr uint16_t COLOR_RED = 0xF986;
 
 struct NavigationInstruction {
@@ -664,7 +665,7 @@ void drawSpeedometer() {
   for (const uint16_t value : GRADUATIONS) {
     const float angle = (START_DEGREES + SWEEP_DEGREES * value / SCALE_MAX) * PI / 180.0f;
     const bool special = value == GREEN_LIMIT || value == YELLOW_LIMIT;
-    const uint16_t color = special ? highlightColor() : COLOR_MUTED;
+    const uint16_t color = special ? highlightColor() : COLOR_GAUGE_MARKER;
     const int16_t x1 = ALT_GAUGE_CENTER_X +
         static_cast<int16_t>(roundf(cosf(angle) * (ALT_GAUGE_RADIUS - 7)));
     const int16_t y1 = ALT_GAUGE_CENTER_Y +

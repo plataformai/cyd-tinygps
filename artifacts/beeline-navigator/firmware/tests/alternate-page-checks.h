@@ -152,6 +152,12 @@ static void runAlternatePageChecks() {
       [](const auto& sample) {
         return sample.value == "100" && sample.color == highlightColor();
       }));
+  for (const char* marker : {"0", "20", "40", "60", "80", "120", "140"}) {
+    assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
+        [&](const auto& sample) {
+          return sample.value == marker && sample.color == COLOR_GAUGE_MARKER;
+        }));
+  }
   assert(ALT_GAUGE_RADIUS > 66 && ALT_GAUGE_CENTER_Y == 98 &&
          ALT_PAGE_BOTTOM == 194);
   assert(ALT_ACTIVE_ARC_THICKNESS == 4);
