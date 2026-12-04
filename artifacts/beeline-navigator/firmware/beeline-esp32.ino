@@ -749,7 +749,6 @@ void drawAlternativeInstruction() {
   const int16_t centerX = ALT_INSTRUCTION_CENTER_X;
   display.fillRect(left, 0, display.width() - left, ALT_PAGE_BOTTOM,
                    screenBackgroundColor());
-  display.drawFastVLine(left, 12, ALT_PAGE_BOTTOM - 24, COLOR_SPEED_HIGH);
   display.setTextDatum(MC_DATUM);
   display.setTextColor(COLOR_MUTED);
   display.drawString(hasNavigationInstruction && currentInstruction.maneuver == "text"

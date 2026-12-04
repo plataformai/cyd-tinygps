@@ -48,7 +48,7 @@ pacotes-fonte, não binários compilados.
   altura do velocímetro e da área de orientação. O percentual fica dentro da
   barra de progresso: em preto sobre o amarelo acima de 15%; em amarelo sobre a
   área cinza até 15%, para continuar legível quando o preenchimento é curto.
-  O rótulo `VIAGEM` foi removido.
+  O rótulo `VIAGEM` e a linha divisória central foram removidos.
 - O rótulo `VELOCIDADE` foi removido. Número e unidade foram elevados no bloco
   esquerdo; a barra foi ampliada, mantendo o mesmo intervalo visual entre o bloco,
   a régua e o ícone sol/lua. Na tela diurna, a faixa ativa continua amarela.

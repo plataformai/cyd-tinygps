@@ -105,9 +105,14 @@ static void runAlternatePageChecks() {
   display.textSamples.clear();
   display.bitmaps.clear();
   display.circles.clear();
+  display.verticalLines.clear();
   const int fullDrawsBefore = display.fullDraws;
   drawCurrentScreen();
   assert(display.fullDraws == fullDrawsBefore + 1);
+  assert(std::none_of(display.verticalLines.begin(), display.verticalLines.end(),
+      [](const auto& line) { return line.x == 160; }));
+  assert(std::any_of(display.verticalLines.begin(), display.verticalLines.end(),
+      [](const auto& line) { return line.x == 319; }));
   uint8_t percent = 0;
   assert(tripProgressPercent(percent) && percent == 58);
   const auto hasText = [](const std::string& value) {
