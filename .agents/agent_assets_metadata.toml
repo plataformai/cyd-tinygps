@@ -280,3 +280,17 @@ mtime_ms = 1794765359558
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/5e113d68-1078-4bf3-9cfe-4027cde63517/364b3749-e782-46ed-a03a-17c6f566e18d"
 storage_version_token = "1794765449630730"
 content_type = "text/html"
+
+[[outputs]]
+id = "AnLKcoIMvl5JldsbEU9qD"
+uri = "file://generated-artifacts/plano-49-mockup.png"
+type = "image"
+title = "Plano 49 — comparação de telas"
+description = "Mockup preliminar das duas telas em proporção 320×240. O layout novo mostra velocímetro circular, instrução e progresso; o percentual é ilustrativo."
+logical_id = "76f6d72e-ed00-480f-9017-2991372f33df"
+content_hash = "sha256:727c37a5430a3a7cdaee685abc81ebb83d4f4d25f721abfb3eb9baa18b090841"
+size = 52671
+mtime_ms = 1796415480495
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/76f6d72e-ed00-480f-9017-2991372f33df/78e8559e-5c73-4d4a-a09d-c146055fa574"
+storage_version_token = "1796415499765018"
+content_type = "image/png"
