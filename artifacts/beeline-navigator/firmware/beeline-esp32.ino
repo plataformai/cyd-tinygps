@@ -94,6 +94,7 @@ static constexpr uint16_t COLOR_AMBER = 0xF6A8;
 static constexpr uint16_t COLOR_DAY_BACKGROUND = 0xFFFF;
 static constexpr uint16_t COLOR_DAY_AMBER = 0x9B40;
 static constexpr uint16_t COLOR_DAY_SPEED_IDLE = 0xDEB4;
+static constexpr uint16_t COLOR_PROGRESS_IDLE = 0x4208;
 static constexpr uint16_t COLOR_THEME_ICON_GRAY = 0x8410;
 static constexpr uint16_t COLOR_SPEED_MIDDLE = 0xB4A4;
 static constexpr uint16_t COLOR_SPEED_HIGH = 0x7B24;
@@ -829,7 +830,7 @@ void drawTripProgress() {
   const int16_t progressWidth = available ? static_cast<int16_t>(
       static_cast<uint32_t>(ALT_PROGRESS_WIDTH) * percent / 100) : 0;
   display.fillRect(ALT_PROGRESS_X, ALT_PROGRESS_Y, ALT_PROGRESS_WIDTH,
-                   ALT_PROGRESS_HEIGHT, dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SURFACE);
+                   ALT_PROGRESS_HEIGHT, COLOR_PROGRESS_IDLE);
   if (available && progressWidth > 0) {
     display.fillRect(ALT_PROGRESS_X, ALT_PROGRESS_Y, progressWidth,
                      ALT_PROGRESS_HEIGHT, highlightColor());

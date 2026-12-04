@@ -48,7 +48,8 @@ pacotes-fonte, não binários compilados.
   ativo tem quatro traços concêntricos para ficar mais visível. Aumentamos a
   altura do velocímetro e da área de orientação. O percentual fica junto à
   borda do preenchimento: em preto, logo antes do limite direito do amarelo acima
-  de 15%; em amarelo, logo depois do preenchimento e sobre o cinza até 15%.
+  de 15%; em amarelo, logo depois do preenchimento e sobre o cinza escuro até 15%.
+  A área não preenchida da barra é cinza escuro nos modos dia e noite.
   Reduzimos a fonte somente quando necessário para caber na faixa amarela.
   O número no centro do velocímetro usa cinza; os marcadores da escala usam um
   cinza mais escuro, preservando amarelo para 50 e 100 km/h.

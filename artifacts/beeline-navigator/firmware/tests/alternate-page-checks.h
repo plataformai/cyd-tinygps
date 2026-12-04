@@ -168,6 +168,13 @@ static void runAlternatePageChecks() {
                rect.width == ALT_PROGRESS_WIDTH * 58 / 100 &&
                rect.height == ALT_PROGRESS_HEIGHT && rect.color == highlightColor();
       }));
+  assert(std::any_of(display.rectangles.begin(), display.rectangles.end(),
+      [](const auto& rect) {
+        return rect.x == ALT_PROGRESS_X && rect.y == ALT_PROGRESS_Y &&
+               rect.width == ALT_PROGRESS_WIDTH &&
+               rect.height == ALT_PROGRESS_HEIGHT &&
+               rect.color == COLOR_PROGRESS_IDLE;
+      }));
   assert(std::none_of(display.circles.begin(), display.circles.end(),
       [](const auto& circle) { return circle.x == 280 && circle.y == 60; }));
 
