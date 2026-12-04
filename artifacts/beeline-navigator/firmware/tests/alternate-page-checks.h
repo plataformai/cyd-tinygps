@@ -120,6 +120,12 @@ static void runAlternatePageChecks() {
         [&](const auto& sample) { return sample.value == value; });
   };
   assert(hasText("35") && hasText("km/h") && hasText("58%"));
+  assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
+      [](const auto& sample) {
+        return sample.value == "35" && sample.x == ALT_GAUGE_CENTER_X &&
+               sample.y == ALT_GAUGE_CENTER_Y - 2 &&
+               sample.color == COLOR_MUTED;
+      }));
   assert(!hasText("VIAGEM") && !hasText("VIAGEM 58%"));
   assert(hasText("250 m") && hasText("R. Exemplo"));
   assert(!hasText("4,2 km") && !hasText("ULTIMO RUMO"));

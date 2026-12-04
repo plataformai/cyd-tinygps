@@ -694,7 +694,7 @@ void drawSpeedometer() {
   // The readout masks the needle hub for legibility, without allocating a buffer.
   display.fillRect(ALT_GAUGE_CENTER_X - 25, ALT_GAUGE_CENTER_Y - 20, 50, 43,
                    screenBackgroundColor());
-  display.setTextColor(speedAvailable ? mainTextColor() : COLOR_MUTED);
+  display.setTextColor(COLOR_MUTED);
   display.drawString(speedAvailable
         ? String(static_cast<int>(roundf(currentSpeedKmh))) : "--",
       ALT_GAUGE_CENTER_X, ALT_GAUGE_CENTER_Y - 2, 4);

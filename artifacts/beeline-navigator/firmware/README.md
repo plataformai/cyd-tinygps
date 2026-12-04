@@ -49,6 +49,7 @@ pacotes-fonte, não binários compilados.
   borda do preenchimento: em preto, logo antes do limite direito do amarelo acima
   de 15%; em amarelo, logo depois do preenchimento e sobre o cinza até 15%.
   Reduzimos a fonte somente quando necessário para caber na faixa amarela.
+  O número no centro do velocímetro usa cinza.
   O rótulo `VIAGEM` e a linha divisória central foram removidos.
 - O rótulo `VELOCIDADE` foi removido. Número e unidade foram elevados no bloco
   esquerdo; a barra foi ampliada, mantendo o mesmo intervalo visual entre o bloco,
