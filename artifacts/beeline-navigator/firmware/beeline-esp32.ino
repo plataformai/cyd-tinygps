@@ -75,12 +75,12 @@ constexpr int16_t CALIBRATION_TARGETS_X[] = {28, 292, 292};
 constexpr int16_t CALIBRATION_TARGETS_Y[] = {34, 34, 226};
 constexpr int16_t ALT_SWITCH_EDGE_WIDTH = 18;
 constexpr int16_t ALT_SWITCH_ACTIVE_HEIGHT = PANEL_TOP;
-constexpr int16_t ALT_PAGE_BOTTOM = 184;
-constexpr int16_t ALT_GAUGE_CENTER_X = 80, ALT_GAUGE_CENTER_Y = 92;
-constexpr int16_t ALT_GAUGE_RADIUS = 66;
+constexpr int16_t ALT_PAGE_BOTTOM = 194;
+constexpr int16_t ALT_GAUGE_CENTER_X = 80, ALT_GAUGE_CENTER_Y = 98;
+constexpr int16_t ALT_GAUGE_RADIUS = 78;
 constexpr int16_t ALT_INSTRUCTION_CENTER_X = 240;
 constexpr int16_t ALT_PROGRESS_X = 14, ALT_PROGRESS_WIDTH = 256;
-constexpr int16_t ALT_PROGRESS_Y = 203, ALT_PROGRESS_HEIGHT = 10;
+constexpr int16_t ALT_PROGRESS_Y = 202, ALT_PROGRESS_HEIGHT = 18;
 constexpr uint32_t ROUTE_RESTART_GAP_MS = 120000;
 constexpr uint32_t ROUTE_REROUTE_MIN_INCREASE_METERS = 500;
 constexpr uint8_t ROUTE_REROUTE_INCREASE_PERCENT = 20;
@@ -535,6 +535,15 @@ int8_t speedBand(float kmh) {
   return 0;
 }
 
+uint16_t activeSpeedBandColor() {
+  // Keep the gauge's active range identical to the original horizontal speed bar.
+  return COLOR_AMBER;
+}
+
+uint16_t idleSpeedBandColor() {
+  return dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SPEED_HIGH;
+}
+
 int16_t speedScaleWidth() {
   return display.width() - Layout::SCALE_X - Layout::MARGIN -
          Layout::SCALE_BUTTON_CLEARANCE;
@@ -567,13 +576,13 @@ void drawSpeedPanel() {
   const int16_t mark50 = scaleX + static_cast<int16_t>(scaleWidth * float(GREEN_LIMIT) / SCALE_MAX);
   const int16_t mark100 = scaleX + static_cast<int16_t>(scaleWidth * float(YELLOW_LIMIT) / SCALE_MAX);
   const int8_t activeBand = speedAvailable ? speedBand(currentSpeedKmh) : -1;
-  const uint16_t idleBandColor = dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SPEED_HIGH;
+  const uint16_t idleBandColor = idleSpeedBandColor();
   display.fillRect(scaleX, barY, mark50 - scaleX, barHeight,
-                     activeBand == 0 ? COLOR_AMBER : idleBandColor);
+                     activeBand == 0 ? activeSpeedBandColor() : idleBandColor);
   display.fillRect(mark50, barY, mark100 - mark50, barHeight,
-                     activeBand == 1 ? COLOR_AMBER : idleBandColor);
+                     activeBand == 1 ? activeSpeedBandColor() : idleBandColor);
   display.fillRect(mark100, barY, scaleX + scaleWidth - mark100, barHeight,
-                     activeBand == 2 ? COLOR_AMBER : idleBandColor);
+                     activeBand == 2 ? activeSpeedBandColor() : idleBandColor);
 
   for (const uint16_t value : GRADUATIONS) {
     const int16_t x = scaleX + static_cast<int16_t>(scaleWidth * float(value) / SCALE_MAX);
@@ -635,13 +644,13 @@ void drawSpeedometer() {
   display.setTextColor(COLOR_MUTED);
   display.drawString("VELOCIDADE", ALT_GAUGE_CENTER_X, 8, 1);
 
-  const uint16_t idleArcColor = dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SPEED_HIGH;
+  const uint16_t idleArcColor = idleSpeedBandColor();
   drawSpeedGaugeArc(0, SCALE_MAX, idleArcColor);
   if (speedAvailable) {
     const uint16_t bandStart[] = {0, GREEN_LIMIT, YELLOW_LIMIT};
     const uint16_t bandEnd[] = {GREEN_LIMIT, YELLOW_LIMIT, SCALE_MAX};
     const int8_t active = speedBand(currentSpeedKmh);
-    drawSpeedGaugeArc(bandStart[active], bandEnd[active], highlightColor());
+    drawSpeedGaugeArc(bandStart[active], bandEnd[active], activeSpeedBandColor());
   }
 
   constexpr float START_DEGREES = 150.0f;
@@ -727,7 +736,7 @@ void drawCompactGuidanceText(const String& text) {
       }
       fragment += "...";
     }
-    display.drawString(fragment, Layout::ALT_INSTRUCTION_CENTER_X, 34 + line * 14, 1);
+    display.drawString(fragment, Layout::ALT_INSTRUCTION_CENTER_X, 37 + line * 14, 1);
     offset = end;
     while (offset < text.length() && text.c_str()[offset] == ' ') ++offset;
     ++line;
@@ -759,20 +768,20 @@ void drawAlternativeInstruction() {
     drawCompactGuidanceText(currentInstruction.road);
   } else if (currentInstruction.maneuver == "merge") {
     display.setTextColor(highlightColor());
-    display.drawString("SIGA NA", centerX, 66, 2);
-    display.drawString("CONVERGENCIA", centerX, 91, 2);
+    display.drawString("SIGA NA", centerX, 76, 2);
+    display.drawString("CONVERGENCIA", centerX, 105, 2);
   } else {
     const int8_t index = maneuverIconIndex(currentInstruction.maneuver);
     if (index < 0) {
       display.setTextColor(COLOR_MUTED);
-      display.drawString("?", centerX, 74, 4);
+      display.drawString("?", centerX, 80, 4);
     } else {
       const int16_t iconX = centerX - NavigationFont::kWidth / 2;
       if (NavigationFont::kHasSecondary[index]) {
-        display.drawBitmap(iconX, 25, NavigationFont::kSecondaryMasks[index],
+        display.drawBitmap(iconX, 35, NavigationFont::kSecondaryMasks[index],
                            NavigationFont::kWidth, NavigationFont::kHeight, COLOR_MUTED);
       }
-      display.drawBitmap(iconX, 25, NavigationFont::kMasks[index],
+      display.drawBitmap(iconX, 35, NavigationFont::kMasks[index],
                          NavigationFont::kWidth, NavigationFont::kHeight, highlightColor());
     }
   }
@@ -780,10 +789,10 @@ void drawAlternativeInstruction() {
   display.setTextColor(currentInstruction.distanceAvailable ? mainTextColor() : COLOR_MUTED);
   display.drawString(currentInstruction.distanceAvailable
                          ? String(currentInstruction.distanceMeters) + " m" : "-- m",
-                     centerX, 134, 2);
+                     centerX, 148, 2);
   if (currentInstruction.road.length() > 0 && currentInstruction.maneuver != "text") {
     display.setTextColor(COLOR_MUTED);
-    display.drawString(compactRoad(currentInstruction.road, 142, 1), centerX, 164, 1);
+    display.drawString(compactRoad(currentInstruction.road, 142, 1), centerX, 178, 1);
   }
 }
 
@@ -811,24 +820,29 @@ void drawTripProgress() {
   display.fillRect(0, y, display.width(), display.height() - y, screenBackgroundColor());
   uint8_t percent = 0;
   const bool available = tripProgressPercent(percent);
-  display.setTextDatum(MC_DATUM);
-  display.setTextColor(available ? mainTextColor() : COLOR_MUTED);
-  display.drawString(available ? String("VIAGEM ") + String(percent) + "%"
-                               : "VIAGEM --%",
-                     display.width() / 2 - 15, 187, 2);
-
+  const int16_t progressWidth = available ? static_cast<int16_t>(
+      static_cast<uint32_t>(ALT_PROGRESS_WIDTH) * percent / 100) : 0;
   display.fillRect(ALT_PROGRESS_X, ALT_PROGRESS_Y, ALT_PROGRESS_WIDTH,
                    ALT_PROGRESS_HEIGHT, dayMode ? COLOR_DAY_SPEED_IDLE : COLOR_SURFACE);
-  if (available && percent > 0) {
-    const int16_t progressWidth = static_cast<int16_t>(
-        static_cast<uint32_t>(ALT_PROGRESS_WIDTH) * percent / 100);
+  if (available && progressWidth > 0) {
     display.fillRect(ALT_PROGRESS_X, ALT_PROGRESS_Y, progressWidth,
                      ALT_PROGRESS_HEIGHT, highlightColor());
   }
+
+  const String progressLabel = available ? String(percent) + "%" : "--%";
+  const bool labelOnProgress = available && percent > 15;
+  display.setTextDatum(MC_DATUM);
+  display.setTextColor(labelOnProgress ? COLOR_BLACK : highlightColor());
+  const int16_t labelCenterX = labelOnProgress
+      ? ALT_PROGRESS_X + progressWidth / 2
+      : ALT_PROGRESS_X + progressWidth +
+            (ALT_PROGRESS_WIDTH - progressWidth) / 2;
+  display.drawString(progressLabel, labelCenterX,
+                     ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2, 2);
   display.setTextColor(COLOR_MUTED);
-  display.drawString("INICIO", ALT_PROGRESS_X, 225, 1);
+  display.drawString("INICIO", ALT_PROGRESS_X, 231, 1);
   display.setTextDatum(TR_DATUM);
-  display.drawString("DESTINO", ALT_PROGRESS_X + ALT_PROGRESS_WIDTH, 225, 1);
+  display.drawString("DESTINO", ALT_PROGRESS_X + ALT_PROGRESS_WIDTH, 231, 1);
   drawThemeToggle(screenBackgroundColor());
 }
 

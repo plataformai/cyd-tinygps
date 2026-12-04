@@ -114,13 +114,21 @@ static void runAlternatePageChecks() {
     return std::any_of(display.textSamples.begin(), display.textSamples.end(),
         [&](const auto& sample) { return sample.value == value; });
   };
-  assert(hasText("35") && hasText("km/h") && hasText("VIAGEM 58%"));
+  assert(hasText("35") && hasText("km/h") && hasText("58%"));
+  assert(!hasText("VIAGEM") && !hasText("VIAGEM 58%"));
   assert(hasText("250 m") && hasText("R. Exemplo"));
   assert(!hasText("4,2 km") && !hasText("ULTIMO RUMO"));
   assert(std::any_of(display.bitmaps.begin(), display.bitmaps.end(),
       [](const auto& bitmap) {
-        return bitmap.x == 192 && bitmap.y == 25 && bitmap.width == 96 &&
+        return bitmap.x == 192 && bitmap.y == 35 && bitmap.width == 96 &&
                bitmap.height == 96;
+      }));
+  const int16_t expectedProgressWidth = ALT_PROGRESS_WIDTH * 58 / 100;
+  assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
+      [&](const auto& sample) {
+        return sample.value == "58%" && sample.color == COLOR_BLACK &&
+               sample.x == ALT_PROGRESS_X + expectedProgressWidth / 2 &&
+               sample.y == ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2;
       }));
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
       [](const auto& sample) {
@@ -130,6 +138,8 @@ static void runAlternatePageChecks() {
       [](const auto& sample) {
         return sample.value == "100" && sample.color == highlightColor();
       }));
+  assert(ALT_GAUGE_RADIUS > 66 && ALT_GAUGE_CENTER_Y == 98 &&
+         ALT_PAGE_BOTTOM == 194);
   assert(std::any_of(display.rectangles.begin(), display.rectangles.end(),
       [](const auto& rect) {
         return rect.x == ALT_PROGRESS_X && rect.y == ALT_PROGRESS_Y &&
@@ -152,6 +162,10 @@ static void runAlternatePageChecks() {
     currentSpeedKmh = speed;
     display.lines.clear();
     drawSpeedometer();
+    const int8_t expectedBand = speed <= 50 ? 0 : speed <= 100 ? 1 : 2;
+    assert(speedBand(speed) == expectedBand);
+    assert(std::any_of(display.lines.begin(), display.lines.end(),
+        [](const auto& line) { return line.color == activeSpeedBandColor(); }));
     assert(std::any_of(display.lines.begin(), display.lines.end(),
         [](const auto& line) {
           return line.x0 == ALT_GAUGE_CENTER_X && line.y0 == ALT_GAUGE_CENTER_Y &&
@@ -168,12 +182,39 @@ static void runAlternatePageChecks() {
   display.rectangles.clear();
   drawTripProgress();
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
-      [](const auto& sample) { return sample.value == "VIAGEM --%"; }));
+      [](const auto& sample) {
+        return sample.value == "--%" && sample.color == highlightColor() &&
+               sample.y == ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2;
+      }));
   assert(std::none_of(display.rectangles.begin(), display.rectangles.end(),
       [](const auto& rect) {
         return rect.x == ALT_PROGRESS_X && rect.y == ALT_PROGRESS_Y &&
                rect.color == highlightColor();
       }));
+
+  // Low progress keeps the percentage legible in the gray portion; above 15%
+  // it moves into the amber fill and uses black text for contrast.
+  routeAvailable = true;
+  tripProgressBaselineAvailable = true;
+  tripStartRemainingMeters = 10000;
+  for (const uint32_t remaining : {9200u, 8500u, 8400u}) {
+    remainingMeters = remaining;
+    display.textSamples.clear();
+    drawTripProgress();
+    assert(tripProgressPercent(percent));
+    const String label = String(percent) + "%";
+    const bool onFill = percent > 15;
+    const int16_t fillWidth = ALT_PROGRESS_WIDTH * percent / 100;
+    const int16_t expectedX = onFill
+        ? ALT_PROGRESS_X + fillWidth / 2
+        : ALT_PROGRESS_X + fillWidth + (ALT_PROGRESS_WIDTH - fillWidth) / 2;
+    assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
+        [&](const auto& sample) {
+          return sample.value == label.value &&
+                 sample.color == (onFill ? COLOR_BLACK : highlightColor()) &&
+                 sample.x == expectedX;
+        }));
+  }
 
   // Progress starts at the first positive route distance, reaches 100% at zero,
   // and restarts on arrival, a long absence, or a significant reroute.
