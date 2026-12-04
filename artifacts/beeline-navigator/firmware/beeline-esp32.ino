@@ -838,10 +838,7 @@ void drawTripProgress() {
 
   const String progressLabel = available ? String(percent) + "%" : "--%";
   const bool labelOnProgress = available && percent > 15;
-  const uint8_t labelFont = labelOnProgress &&
-          progressWidth < display.textWidth(progressLabel, 2) +
-                              2 * ALT_PROGRESS_LABEL_PADDING
-      ? 1 : 2;
+  const uint8_t labelFont = 1;
   const int16_t labelWidth = display.textWidth(progressLabel, labelFont);
   display.setTextDatum(MC_DATUM);
   display.setTextColor(labelOnProgress ? COLOR_BLACK : highlightColor());

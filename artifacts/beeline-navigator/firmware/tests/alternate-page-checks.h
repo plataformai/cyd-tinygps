@@ -135,13 +135,13 @@ static void runAlternatePageChecks() {
                bitmap.height == 96;
       }));
   const int16_t expectedProgressWidth = ALT_PROGRESS_WIDTH * 58 / 100;
-  const int16_t expectedLabelWidth = display.textWidth("58%", 2);
+  const int16_t expectedLabelWidth = display.textWidth("58%", 1);
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
       [&](const auto& sample) {
         return sample.value == "58%" && sample.color == COLOR_BLACK &&
                sample.x == ALT_PROGRESS_X + expectedProgressWidth -
                                expectedLabelWidth / 2 - ALT_PROGRESS_LABEL_PADDING &&
-               sample.font == 2 &&
+               sample.font == 1 &&
                sample.y == ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT / 2;
       }));
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
@@ -236,10 +236,7 @@ static void runAlternatePageChecks() {
     const String label = String(percent) + "%";
     const bool onFill = percent > 15;
     const int16_t fillWidth = ALT_PROGRESS_WIDTH * percent / 100;
-    const uint8_t labelFont = onFill &&
-            fillWidth < display.textWidth(label, 2) +
-                            2 * ALT_PROGRESS_LABEL_PADDING
-        ? 1 : 2;
+    const uint8_t labelFont = 1;
     const int16_t labelWidth = display.textWidth(label, labelFont);
     const int16_t expectedX = onFill
         ? ALT_PROGRESS_X + fillWidth - labelWidth / 2 - ALT_PROGRESS_LABEL_PADDING

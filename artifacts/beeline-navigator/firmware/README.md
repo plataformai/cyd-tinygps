@@ -50,7 +50,7 @@ pacotes-fonte, não binários compilados.
   borda do preenchimento: em preto, logo antes do limite direito do amarelo acima
   de 15%; em amarelo, logo depois do preenchimento e sobre o cinza escuro até 15%.
   A área não preenchida da barra é cinza escuro nos modos dia e noite.
-  Reduzimos a fonte somente quando necessário para caber na faixa amarela.
+  O percentual usa uma fonte menor para manter a barra mais limpa.
   O número no centro do velocímetro usa cinza; os marcadores da escala usam um
   cinza mais escuro, preservando amarelo para 50 e 100 km/h.
   O rótulo `VIAGEM` e a linha divisória central foram removidos.
