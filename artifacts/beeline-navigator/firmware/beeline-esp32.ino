@@ -99,7 +99,7 @@ static constexpr uint16_t COLOR_SPEED_MIDDLE = 0xB4A4;
 static constexpr uint16_t COLOR_SPEED_HIGH = 0x7B24;
 static constexpr uint16_t COLOR_TEXT = 0xFFFF;
 static constexpr uint16_t COLOR_MUTED = 0x9DB1;
-static constexpr uint16_t COLOR_GAUGE_MARKER = 0x7BEF;
+static constexpr uint16_t COLOR_GAUGE_MARKER = 0x632C;
 static constexpr uint16_t COLOR_RED = 0xF986;
 
 struct NavigationInstruction {
