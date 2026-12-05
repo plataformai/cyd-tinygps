@@ -120,6 +120,7 @@ static void runAlternatePageChecks() {
         [&](const auto& sample) { return sample.value == value; });
   };
   assert(hasText("35") && hasText("km/h") && hasText("58%"));
+  assert(!hasText("INICIO") && !hasText("DESTINO"));
   assert(std::any_of(display.textSamples.begin(), display.textSamples.end(),
       [](const auto& sample) {
         return sample.value == "35" && sample.x == ALT_GAUGE_CENTER_X &&
@@ -160,6 +161,8 @@ static void runAlternatePageChecks() {
   }
   assert(ALT_GAUGE_RADIUS > 66 && ALT_GAUGE_CENTER_Y == 98 &&
          ALT_PAGE_BOTTOM == 194);
+  assert(ALT_PROGRESS_Y == 216 &&
+         ALT_PROGRESS_Y + ALT_PROGRESS_HEIGHT <= DISPLAY_LANDSCAPE_HEIGHT);
   assert(COLOR_GAUGE_MARKER < 0x7BEF);
   assert(ALT_ACTIVE_ARC_THICKNESS == 4);
   assert(std::any_of(display.rectangles.begin(), display.rectangles.end(),

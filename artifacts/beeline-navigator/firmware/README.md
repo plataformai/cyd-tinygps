@@ -53,6 +53,7 @@ pacotes-fonte, não binários compilados.
   O percentual usa uma fonte menor para manter a barra mais limpa.
   O número no centro do velocímetro usa cinza; os marcadores da escala usam um
   cinza mais escuro, preservando amarelo para 50 e 100 km/h.
+  Removemos `INICIO` e `DESTINO` da borda inferior e baixamos a barra de evolução.
   O rótulo `VIAGEM` e a linha divisória central foram removidos.
 - O rótulo `VELOCIDADE` foi removido. Número e unidade foram elevados no bloco
   esquerdo; a barra foi ampliada, mantendo o mesmo intervalo visual entre o bloco,
