@@ -87,29 +87,34 @@ static void runAlternatePageChecks() {
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
 
-  // The day/night indicator does nothing on either page.
-  alternateScreenActive = true;
-  dayMode = false;
-  touchController.point = {3974, 3625, 700};
-  touchController.pressed = true;
-  fakeNow += TOUCH_POLL_INTERVAL_MS;
-  pollTouchInput();
-  assert(!dayMode && alternateScreenActive);
-  touchController.pressed = false;
-  fakeNow += TOUCH_POLL_INTERVAL_MS;
-  pollTouchInput();
-  touchController.pressed = true;
-  fakeNow += TOUCH_POLL_INTERVAL_MS;
-  pollTouchInput();
-  assert(!dayMode && alternateScreenActive);
-  touchController.pressed = false;
-  fakeNow += TOUCH_POLL_INTERVAL_MS;
-  pollTouchInput();
+  // The theme icon toggles the shared palette on both pages, not the page.
+  for (bool alternate : {false, true}) {
+    alternateScreenActive = alternate;
+    dayMode = false;
+    touchController.point = {3974, 3625, 700};
+    touchController.pressed = true;
+    fakeNow += TOUCH_POLL_INTERVAL_MS;
+    pollTouchInput();
+    assert(dayMode && alternateScreenActive == alternate);
+    fakeNow += TOUCH_POLL_INTERVAL_MS;
+    pollTouchInput();
+    assert(dayMode && alternateScreenActive == alternate);
+    touchController.pressed = false;
+    fakeNow += TOUCH_POLL_INTERVAL_MS;
+    pollTouchInput();
+    touchController.pressed = true;
+    fakeNow += TOUCH_POLL_INTERVAL_MS;
+    pollTouchInput();
+    assert(!dayMode && alternateScreenActive == alternate);
+    touchController.pressed = false;
+    fakeNow += TOUCH_POLL_INTERVAL_MS;
+    pollTouchInput();
+  }
 
   // Exercise real calibrated samples across both footers, not just hit-testing.
   for (bool alternate : {false, true}) {
     alternateScreenActive = alternate;
-    for (int16_t rawX : {300, 2000, 3974}) {
+    for (int16_t rawX : {300, 2000}) {
       touchController.point = {rawX, 3700, 700};
       touchController.pressed = true;
       fakeNow += TOUCH_POLL_INTERVAL_MS;

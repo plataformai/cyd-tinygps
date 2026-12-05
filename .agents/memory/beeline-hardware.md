@@ -46,9 +46,9 @@ interpretação de todas as mensagens do Maps.
 
 O usuário definiu que a área superior inteira deve alternar as duas telas:
 direcionamento/bússola na original e velocímetro/direcionamento na alternativa.
-As barras inferiores e o ícone noite/dia não são clicáveis.
+As barras inferiores são inertes, mas o ícone noite/dia alterna o tema nas duas telas.
 
 **Why:** O usuário espera tocar no conteúdo principal, não em uma faixa estreita na borda.
 
-**How to apply:** Preservar o rodapé sem ação nas duas telas e não restaurar a troca de tema por toque no ícone sem novo pedido.
+**How to apply:** Manter os toques da área superior para trocar telas, reservar o ícone de tema como controle independente no rodapé e manter as barras sem ação.
 

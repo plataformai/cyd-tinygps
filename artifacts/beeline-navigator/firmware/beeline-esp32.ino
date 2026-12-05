@@ -255,8 +255,8 @@ void toggleDayNightMode() {
 }
 
 bool isScreenSwitchHit(int16_t x, int16_t y) {
-  // Only the content area switches pages. Keep the entire footer inert,
-  // including the speed/progress bars and the day/night indicator.
+  // Only the content area switches pages. The footer's theme icon is handled
+  // separately by isThemeButtonHit(); its bars remain inert.
   return x >= 0 && x < display.width() &&
          y >= 0 && y < Layout::PANEL_TOP;
 }
@@ -448,7 +448,9 @@ void pollTouchInput() {
 
   int16_t x, y;
   if (!touchCalibration.map(point.x, point.y, display.width(), display.height(), x, y)) return;
-  if (isScreenSwitchHit(x, y)) {
+  if (isThemeButtonHit(x, y)) {
+    toggleDayNightMode();
+  } else if (isScreenSwitchHit(x, y)) {
     toggleNavigationScreen();
   }
 }

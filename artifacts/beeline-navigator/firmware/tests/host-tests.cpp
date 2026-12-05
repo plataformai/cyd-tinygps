@@ -138,7 +138,7 @@ int main() {
         }));
   }
 
-  // The day/night indicator is inert; theme rendering remains supported.
+  // The day/night indicator toggles the palette without switching pages.
   fakeNow = 5000;
   lastTouchPollMs = 0;
   touchControllerReady = true;
@@ -157,10 +157,9 @@ int main() {
          display.circles[0].color == COLOR_THEME_ICON_GRAY &&
          display.circles[1].color == COLOR_DAY_BACKGROUND);
   dayMode = false;
+  alternateScreenActive = false;
   pollTouchInput();
-  assert(!dayMode);
-  toggleDayNightMode();
-  assert(dayMode && screenDirty);
+  assert(dayMode && !alternateScreenActive && screenDirty);
   assert(screenBackgroundColor() == COLOR_DAY_BACKGROUND);
   assert(panelBackgroundColor() == COLOR_DAY_BACKGROUND);
   assert(mainTextColor() == COLOR_BLACK);
@@ -199,9 +198,7 @@ int main() {
   touchController.pressed = true;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
-  assert(dayMode);
-  toggleDayNightMode();
-  assert(!dayMode);
+  assert(!dayMode && !alternateScreenActive);
   touchController.pressed = false;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
