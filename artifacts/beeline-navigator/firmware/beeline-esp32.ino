@@ -255,8 +255,10 @@ void toggleDayNightMode() {
 }
 
 bool isScreenSwitchHit(int16_t x, int16_t y) {
-  return y < Layout::ALT_SWITCH_ACTIVE_HEIGHT &&
-         x >= display.width() - Layout::ALT_SWITCH_EDGE_WIDTH;
+  // Only the content area switches pages. Keep the entire footer inert,
+  // including the speed/progress bars and the day/night indicator.
+  return x >= 0 && x < display.width() &&
+         y >= 0 && y < Layout::PANEL_TOP;
 }
 
 void toggleNavigationScreen() {
@@ -446,9 +448,7 @@ void pollTouchInput() {
 
   int16_t x, y;
   if (!touchCalibration.map(point.x, point.y, display.width(), display.height(), x, y)) return;
-  if (isThemeButtonHit(x, y)) {
-    toggleDayNightMode();
-  } else if (isScreenSwitchHit(x, y)) {
+  if (isScreenSwitchHit(x, y)) {
     toggleNavigationScreen();
   }
 }

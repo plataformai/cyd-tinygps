@@ -20,17 +20,32 @@ static void runAlternatePageChecks() {
   screenDirty = speedPanelDirty = sidePanelDirty = tripProgressDirty = false;
 
   assert(isScreenSwitchHit(302, 100));
-  assert(!isScreenSwitchHit(301, 100));
+  assert(isScreenSwitchHit(301, 100));
+  for (bool alternate : {false, true}) {
+    alternateScreenActive = alternate;
+    for (int16_t x : {0, 40, 80, 160, 240, 319}) {
+      assert(isScreenSwitchHit(x, 0));
+      assert(isScreenSwitchHit(x, 100));
+      assert(isScreenSwitchHit(x, PANEL_TOP - 1));
+      for (int16_t y : {static_cast<int>(PANEL_TOP), 207, 212, 216, 233, 239}) {
+        assert(!isScreenSwitchHit(x, y));
+      }
+    }
+  }
+  alternateScreenActive = false;
+  assert(!isScreenSwitchHit(-1, 100));
+  assert(!isScreenSwitchHit(320, 100));
+  assert(!isScreenSwitchHit(100, -1));
   assert(!isScreenSwitchHit(310, Layout::PANEL_TOP));
   assert(isThemeButtonHit(297, Layout::THEME_BUTTON_CENTER_Y));
   int16_t mappedX, mappedY;
   assert(touchCalibration.map(4160, 1406, 320, 240, mappedX, mappedY));
   assert(mappedX >= 302 && mappedY < Layout::PANEL_TOP);
 
-  // The edge target switches once per press and is disabled during diagnostics.
+  // A central touch switches once per press and is disabled during diagnostics.
   fakeNow = 100000;
   lastTouchPollMs = fakeNow - TOUCH_POLL_INTERVAL_MS;
-  touchController.point = {4160, 1406, 700};
+  touchController.point = {2000, 1406, 700};
   touchController.pressed = true;
   pollTouchInput();
   assert(alternateScreenActive && screenDirty);
@@ -72,14 +87,14 @@ static void runAlternatePageChecks() {
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
 
-  // The day/night control remains separate and usable on the alternate page.
+  // The day/night indicator does nothing on either page.
   alternateScreenActive = true;
   dayMode = false;
   touchController.point = {3974, 3625, 700};
   touchController.pressed = true;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
-  assert(dayMode && alternateScreenActive);
+  assert(!dayMode && alternateScreenActive);
   touchController.pressed = false;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
@@ -90,6 +105,22 @@ static void runAlternatePageChecks() {
   touchController.pressed = false;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
+
+  // Exercise real calibrated samples across both footers, not just hit-testing.
+  for (bool alternate : {false, true}) {
+    alternateScreenActive = alternate;
+    for (int16_t rawX : {300, 2000, 3974}) {
+      touchController.point = {rawX, 3700, 700};
+      touchController.pressed = true;
+      fakeNow += TOUCH_POLL_INTERVAL_MS;
+      pollTouchInput();
+      assert(alternateScreenActive == alternate && !dayMode);
+      touchController.pressed = false;
+      fakeNow += TOUCH_POLL_INTERVAL_MS;
+      pollTouchInput();
+    }
+  }
+  alternateScreenActive = true;
 
   // Render the real alternate page at 320×240 using the production drawing code.
   hasNavigationInstruction = true;

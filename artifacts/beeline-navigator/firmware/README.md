@@ -184,7 +184,7 @@ Os UUIDs e os comandos anteriores não mudaram. Os novos comandos também são J
 
 ## Tela alternativa de navegação
 
-A tela original continua sendo a tela inicial e mantém a bússola, a distância ao destino e a régua horizontal. Um toque na borda direita, na parte superior, alterna para a nova tela; outro toque na mesma área retorna. O controle fica desativado durante a calibração do touch e o diagnóstico temporário de rotação. O controle de tema permanece no canto inferior direito, fora da zona de alternância.
+A tela original continua sendo a tela inicial e mantém a bússola, a distância ao destino e a régua horizontal. Um toque em qualquer ponto da área superior (direcionamento e bússola na tela 1; velocímetro e direcionamento na tela 2) alterna as telas. A área ativa ocupa toda a largura, de y=0 a y=192. Todo o rodapé, de y=193 até a borda inferior, fica sem ação: barras de velocidade/progresso e ícone noite/dia não são clicáveis. Um toque mantido alterna apenas uma vez; solte antes de tocar novamente. A alternância fica desativada durante a calibração do touch e o diagnóstico temporário de rotação.
 
 A tela alternativa mostra um velocímetro circular de 0–140 km/h no lado esquerdo, a próxima orientação no lado direito e o progresso da viagem na parte inferior. A escala reutiliza as marcas de 20 km/h e os destaques de 50/100 km/h. A orientação reutiliza diretamente as máscaras TTF já embutidas, inclusive camadas secundárias; instruções textuais são quebradas em linhas, convergências sem glifo confirmado usam texto e comandos sem ícone continuam sem direção inventada. A bússola e a distância total não aparecem nessa tela.
 
@@ -192,7 +192,7 @@ O progresso começa em 0% na primeira distância restante positiva e válida. As
 
 O protocolo atual não contém identificador de rota. Para detectar recálculos sem alterar BLE, uma subida da distância restante de pelo menos o maior valor entre 500 m e 20% da leitura anterior reinicia a referência em 0%. Subidas menores são tratadas como variação da mesma rota e o progresso continua limitado, sem ficar negativo. Isso é uma heurística: uma rota nova muito curta, iniciada sem intervalo após outra, pode não ser distinguida com certeza. O app Android e o formato dos pacotes não foram alterados.
 
-As partes visíveis são redesenhadas separadamente quando velocidade ou progresso mudam; não foi criado sprite ou framebuffer. O host-test exercita alternância, tema, calibração/diagnóstico, escala, manobra, dados ausentes e progresso; o teste em placa real ainda deve confirmar o toque na borda, legibilidade e ausência de artefatos no TFT.
+As partes visíveis são redesenhadas separadamente quando velocidade ou progresso mudam; não foi criado sprite ou framebuffer. O host-test exercita alternância na área superior, rodapé sem ação nas duas telas, tema, calibração/diagnóstico, escala, manobra, dados ausentes e progresso; o teste em placa real ainda deve confirmar o toque, legibilidade e ausência de artefatos no TFT.
 
 ## Display e variantes da placa
 

@@ -42,3 +42,13 @@ a distância e a via na placa após a implantação do TTF.
 de renderização; o teste confirma esse caminho de desenho/envio, não a
 interpretação de todas as mensagens do Maps.
 
+## Áreas de toque das telas de navegação
+
+O usuário definiu que a área superior inteira deve alternar as duas telas:
+direcionamento/bússola na original e velocímetro/direcionamento na alternativa.
+As barras inferiores e o ícone noite/dia não são clicáveis.
+
+**Why:** O usuário espera tocar no conteúdo principal, não em uma faixa estreita na borda.
+
+**How to apply:** Preservar o rodapé sem ação nas duas telas e não restaurar a troca de tema por toque no ícone sem novo pedido.
+

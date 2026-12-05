@@ -138,7 +138,7 @@ int main() {
         }));
   }
 
-  // The display's sun control toggles only on the lower-right touch target.
+  // The day/night indicator is inert; theme rendering remains supported.
   fakeNow = 5000;
   lastTouchPollMs = 0;
   touchControllerReady = true;
@@ -158,6 +158,8 @@ int main() {
          display.circles[1].color == COLOR_DAY_BACKGROUND);
   dayMode = false;
   pollTouchInput();
+  assert(!dayMode);
+  toggleDayNightMode();
   assert(dayMode && screenDirty);
   assert(screenBackgroundColor() == COLOR_DAY_BACKGROUND);
   assert(panelBackgroundColor() == COLOR_DAY_BACKGROUND);
@@ -197,6 +199,8 @@ int main() {
   touchController.pressed = true;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
   pollTouchInput();
+  assert(dayMode);
+  toggleDayNightMode();
   assert(!dayMode);
   touchController.pressed = false;
   fakeNow += TOUCH_POLL_INTERVAL_MS;
