@@ -40,6 +40,12 @@ class StandaloneExportTests(unittest.TestCase):
         self.assertIn('testID="speed-tracking-toggle"', controls)
         self.assertIn("colors.dark", self.text("hooks/useColors.ts"))
         self.assertNotIn("useColorScheme", self.text("hooks/useColors.ts"))
+        palette = self.text("constants/colors.ts")
+        self.assertIn("foreground: '#dedede'", palette)
+        self.assertIn("mutedForeground: '#9b9b9b'", palette)
+        self.assertIn("primary: '#f7d742'", palette)
+        self.assertIn("color: colors.primary }]}>PetitGPS", app)
+        self.assertIn("color: colors.primary }]}>NAVEGADOR ESP32", app)
 
     def test_compass_route_sources_match_current_app(self):
         base = "modules/beeline-android/android/src/main/java/expo/modules/beeline/"
