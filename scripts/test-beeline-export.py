@@ -44,8 +44,8 @@ class StandaloneExportTests(unittest.TestCase):
         self.assertIn("foreground: '#dedede'", palette)
         self.assertIn("mutedForeground: '#9b9b9b'", palette)
         self.assertIn("primary: '#f7d742'", palette)
-        self.assertIn("color: colors.primary }]}>PetitGPS", app)
-        self.assertIn("color: colors.primary }]}>NAVEGADOR ESP32", app)
+        self.assertIn("color: '#ffffff' }]}>PetitGPS", app)
+        self.assertIn("color: '#9e9e9e' }]}>NAVEGADOR ESP32", app)
 
     def test_compass_route_sources_match_current_app(self):
         base = "modules/beeline-android/android/src/main/java/expo/modules/beeline/"

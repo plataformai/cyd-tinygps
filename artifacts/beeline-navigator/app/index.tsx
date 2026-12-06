@@ -387,8 +387,8 @@ export default function HomeScreen() {
               accessibilityLabel="PetitGPS"
             />
             <View>
-              <Text style={[styles.brandName, { color: colors.primary }]}>PetitGPS</Text>
-              <Text style={[styles.brandCaption, { color: colors.primary }]}>NAVEGADOR ESP32</Text>
+              <Text style={[styles.brandName, { color: '#ffffff' }]}>PetitGPS</Text>
+              <Text style={[styles.brandCaption, { color: '#9e9e9e' }]}>NAVEGADOR ESP32</Text>
             </View>
           </View>
           <View style={[styles.previewPill, { backgroundColor: colors.accent }]}>
