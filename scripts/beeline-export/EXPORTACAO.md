@@ -84,6 +84,7 @@ O modelo `scripts/beeline-export/eas.json` deve manter:
 
 - `cli.version` como `>= 5.9.0` e `cli.appVersionSource` como `local`.
 - Build `preview` com `distribution: internal`, Node `22.13.0` e
+  pnpm `10.26.1` (compatível com o lockfile v9 do monorepo) e
   `android.buildType: apk`.
 - `production: {}` vazio.
 

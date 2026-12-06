@@ -59,6 +59,7 @@ class StandaloneExportTests(unittest.TestCase):
         )
         self.assertEqual(eas["build"]["preview"]["distribution"], "internal")
         self.assertEqual(eas["build"]["preview"]["android"]["buildType"], "apk")
+        self.assertEqual(eas["build"]["preview"]["pnpm"], "10.26.1")
         template = json.loads((ROOT / "scripts/beeline-export/eas.json").read_text())
         self.assertEqual(eas, template)
 
@@ -266,6 +267,7 @@ class StandaloneExportTests(unittest.TestCase):
         self.assertEqual(eas["build"]["preview"]["android"]["buildType"], "apk")
         self.assertEqual(eas["build"]["preview"]["distribution"], "internal")
         self.assertEqual(eas["build"]["preview"]["node"], "22.13.0")
+        self.assertEqual(eas["build"]["preview"]["pnpm"], "10.26.1")
         self.assertEqual(eas["cli"]["version"], ">= 5.9.0")
         self.assertEqual(eas["build"]["production"], {})
         self.assertNotIn("EAS_PNPM_FILTER_WORKSPACE", self.text("eas.json"))
