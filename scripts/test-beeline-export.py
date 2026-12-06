@@ -17,6 +17,30 @@ ANDROID_PROJECT = os.environ.get("BEELINE_VERIFY_DIR")
 
 
 class StandaloneExportTests(unittest.TestCase):
+    def test_night_theme_speed_position_and_launcher_icon(self):
+        config = self.obj("app.json")["expo"]
+        self.assertEqual(config["userInterfaceStyle"], "dark")
+        self.assertEqual(config["backgroundColor"], "#212021")
+        self.assertEqual(config["icon"], "./assets/images/icon.png")
+        self.assertEqual(config["splash"]["image"], config["icon"])
+        self.assertIn(config["icon"].removeprefix("./"), self.names)
+        adaptive = config["android"]["adaptiveIcon"]
+        self.assertIn(adaptive["foregroundImage"].removeprefix("./"), self.names)
+        self.assertEqual(adaptive["backgroundColor"], "#f7d742")
+        app = self.text("app/index.tsx")
+        self.assertIn("require('@/assets/images/icon.png')", app)
+        telemetry = app.split('<View style={styles.telemetryRow}>', 1)[1].split(
+            '<Text style={[styles.demoNote', 1)[0]
+        self.assertLess(telemetry.index("VELOCIDADE"), telemetry.index("RUMO GPS"))
+        self.assertLess(telemetry.index("RUMO GPS"), telemetry.index("RESTANTE AO DESTINO"))
+        self.assertIn("Math.round(speedKmh)", telemetry)
+        self.assertEqual(app.count("Math.round(speedKmh)"), 1)
+        controls = app.split('<View style={[styles.speedCard,', 1)[1]
+        self.assertIn("GPS · VELOCIDADE E RUMO", controls)
+        self.assertIn('testID="speed-tracking-toggle"', controls)
+        self.assertIn("colors.dark", self.text("hooks/useColors.ts"))
+        self.assertNotIn("useColorScheme", self.text("hooks/useColors.ts"))
+
     def test_compass_route_sources_match_current_app(self):
         base = "modules/beeline-android/android/src/main/java/expo/modules/beeline/"
         files = [

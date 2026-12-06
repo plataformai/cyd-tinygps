@@ -14,6 +14,9 @@ import {
 } from '@expo-google-fonts/inter';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import colors from '@/constants/colors';
 
 if (Platform.OS === 'android') {
   require('@/lib/speed-task.android');
@@ -26,7 +29,12 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerBackTitle: 'Back' }}>
+    <Stack screenOptions={{
+      headerBackTitle: 'Back',
+      contentStyle: { backgroundColor: colors.dark.background },
+      headerStyle: { backgroundColor: colors.dark.card },
+      headerTintColor: colors.dark.foreground,
+    }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
     </Stack>
   );
@@ -41,6 +49,10 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.dark.background).catch(console.warn);
+  }, []);
+
+  useEffect(() => {
     if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
     }
@@ -50,6 +62,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar style="light" />
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView>

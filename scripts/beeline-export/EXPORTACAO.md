@@ -76,8 +76,7 @@ Preserve a versão atual do Expo SDK; a exportação não é uma migração de S
 correções de compatibilidade já confirmadas para React Native e
 `@types/react-dom` ficam no exportador e na referência interna. Rode novamente
 `npx expo install --check` quando atualizar dependências ou SDK. `expo-system-ui`
-é necessário ao `userInterfaceStyle: automatic` e não deve ser removido por falta
-de import explícito.
+mantém o fundo do sistema alinhado ao tema noturno fixo do aplicativo.
 
 ## Configuração EAS
 

@@ -4,14 +4,24 @@
     "slug": "beeline-navigator",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon_2.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "beeline-navigator",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#212021",
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#212021"
+    },
     "ios": {
       "supportsTablet": false
     },
     "android": {
-      "package": "com.anonymous.beelinenavigator"
+      "package": "com.anonymous.beelinenavigator",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#f7d742"
+      }
     },
     "web": {
       "favicon": "./assets/images/icon.png",

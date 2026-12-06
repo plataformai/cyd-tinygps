@@ -381,9 +381,11 @@ export default function HomeScreen() {
       >
         <View style={styles.topRow}>
           <View style={styles.brand}>
-            <View style={[styles.brandMark, { backgroundColor: colors.accent }]}>
-              <Feather name="navigation" size={20} color={colors.accentForeground} />
-            </View>
+            <Image
+              source={require('@/assets/images/icon.png')}
+              style={styles.brandMark}
+              accessibilityLabel="PetitGPS"
+            />
             <View>
               <Text style={[styles.brandName, { color: colors.foreground }]}>PetitGPS</Text>
               <Text style={[styles.brandCaption, { color: colors.mutedForeground }]}>NAVEGADOR ESP32</Text>
@@ -417,7 +419,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={[styles.turnCard, { backgroundColor: colors.foreground }]}>
+        <View style={[styles.turnCard, { backgroundColor: colors.card }]}>
           {liveTurn ? (
             <>
               <View style={styles.turnTopLine}>
@@ -425,22 +427,22 @@ export default function HomeScreen() {
                   {(maneuverPreviews as Record<string, string>)[liveTurn.maneuver]
                     ? <Image source={{ uri: (maneuverPreviews as Record<string, string>)[liveTurn.maneuver] }} style={{ width: 48, height: 48 }} />
                     : <MaterialCommunityIcons name={turnIcon(liveTurn.maneuver)} size={40} color={colors.primary} />}
-                  <Text style={[styles.turnLabel, { color: colors.card }]}>{liveTurn.label}</Text>
+                  <Text style={[styles.turnLabel, { color: colors.cardForeground }]}>{liveTurn.label}</Text>
                 </View>
                 {liveTurn.maneuver !== 'text' && <View style={styles.distanceBlock}>
-                  <Text style={[styles.distance, { color: colors.card }]}>{liveTurn.distanceMeters ?? '—'}</Text>
+                  <Text style={[styles.distance, { color: colors.cardForeground }]}>{liveTurn.distanceMeters ?? '—'}</Text>
                   <Text style={[styles.distanceUnit, { color: colors.mutedForeground }]}>METROS</Text>
                 </View>}
               </View>
-              <View style={[styles.roadRow, { borderTopColor: 'rgba(255,255,255,0.14)' }]}>
+              <View style={[styles.roadRow, { borderTopColor: colors.border }]}>
                 <Feather name={liveTurn.maneuver === 'text' ? 'info' : 'corner-up-right'} size={15} color={colors.primary} />
-                <Text style={[styles.roadText, { color: colors.card }]}>{liveTurn.road || 'Via não informada'}</Text>
+                <Text style={[styles.roadText, { color: colors.cardForeground }]}>{liveTurn.road || 'Via não informada'}</Text>
               </View>
               {liveTurn.maneuver === 'text' && (
                 <>
                   {liveTurn.distanceMeters !== null && (
                     <View style={styles.textDistanceBlock}>
-                      <Text style={[styles.textDistance, { color: colors.card }]}>
+                      <Text style={[styles.textDistance, { color: colors.cardForeground }]}>
                         {liveTurn.distanceMeters} m
                       </Text>
                       <Text style={[styles.distanceUnit, { color: colors.mutedForeground }]}>
@@ -457,7 +459,7 @@ export default function HomeScreen() {
           ) : (
             <View style={styles.emptyInstruction}>
               <MaterialCommunityIcons name="map-marker-path" size={34} color={colors.primary} />
-              <Text style={[styles.turnLabel, { color: colors.card }]}>
+              <Text style={[styles.turnLabel, { color: colors.cardForeground }]}>
                 {notificationNotParsed
                   ? 'Notificação do Maps não reconhecida'
                   : notificationNotReceived
@@ -475,12 +477,19 @@ export default function HomeScreen() {
           )}
         </View>
         <View style={styles.telemetryRow}>
-          <View>
-            <Text style={[styles.cardEyebrow, { color: colors.mutedForeground }]}>RUMO GPS</Text>
+          <View style={styles.telemetryCell} testID="telemetry-speed">
+            <Text style={[styles.telemetryLabel, { color: colors.mutedForeground }]}>VELOCIDADE</Text>
+            <Text style={[styles.telemetryValue, { color: colors.foreground }]}>
+              {speedKmh === null ? '—' : Math.round(speedKmh)}
+              <Text style={styles.telemetryUnit}> km/h</Text>
+            </Text>
+          </View>
+          <View style={styles.telemetryCell}>
+            <Text style={[styles.telemetryLabel, { color: colors.mutedForeground }]}>RUMO GPS</Text>
             <Text style={[styles.telemetryValue, { color: colors.foreground }]}>{courseLabel(heading)}</Text>
           </View>
-          <View>
-            <Text style={[styles.cardEyebrow, { color: colors.mutedForeground }]}>RESTANTE AO DESTINO</Text>
+          <View style={styles.telemetryDestination}>
+            <Text style={[styles.telemetryLabel, { color: colors.mutedForeground }]}>RESTANTE AO DESTINO</Text>
             <Text style={[styles.telemetryValue, { color: colors.foreground }]}>{formatRemainingDistance(remainingMeters)}</Text>
           </View>
         </View>
@@ -565,10 +574,6 @@ export default function HomeScreen() {
           <View style={styles.speedReadout}>
             <View>
               <Text style={[styles.cardEyebrow, { color: colors.mutedForeground }]}>GPS · VELOCIDADE E RUMO</Text>
-              <Text style={[styles.speedValue, { color: colors.foreground }]}>
-                {speedKmh === null ? '—' : Math.round(speedKmh)}
-                <Text style={[styles.speedUnit, { color: colors.mutedForeground }]}> km/h</Text>
-              </Text>
             </View>
             <Feather name="activity" size={22} color={speedTracking ? colors.accent : colors.mutedForeground} />
           </View>
@@ -621,7 +626,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  telemetryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 14 },
+  telemetryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 14 },
+  telemetryCell: { flex: 1, minWidth: 0 },
+  telemetryDestination: { flex: 1.4, minWidth: 0 },
+  telemetryLabel: { fontSize: 9, fontFamily: 'Inter_600SemiBold', lineHeight: 13 },
+  telemetryUnit: { fontSize: 11, fontFamily: 'Inter_500Medium' },
   telemetryValue: { fontSize: 17, fontFamily: 'Inter_600SemiBold', marginTop: 4 },
   safe: { flex: 1 },
   webScroll: { flex: 1, paddingTop: 67, paddingBottom: 34 },
@@ -674,8 +683,6 @@ const styles = StyleSheet.create({
   setupDetail: { fontSize: 11, lineHeight: 15, fontFamily: 'Inter_400Regular' },
   speedCard: { borderWidth: 1, borderRadius: 17, padding: 14, marginTop: 8 },
   speedReadout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  speedValue: { fontSize: 29, lineHeight: 35, fontFamily: 'Inter_700Bold', letterSpacing: -0.7, marginTop: 3 },
-  speedUnit: { fontSize: 13, fontFamily: 'Inter_500Medium', letterSpacing: 0 },
   speedStatus: { fontSize: 11, lineHeight: 16, fontFamily: 'Inter_400Regular', marginTop: 6 },
   speedAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12, minHeight: 42, paddingHorizontal: 12, marginTop: 11 },
   footer: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderTopWidth: 1, paddingTop: 14, marginTop: 20 },
