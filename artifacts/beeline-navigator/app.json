@@ -4,6 +4,7 @@
     "slug": "beeline-navigator",
     "version": "1.0.0",
     "orientation": "portrait",
+    "owner": "piposynco-team",
     "icon": "./assets/images/icon.png",
     "scheme": "beeline-navigator",
     "userInterfaceStyle": "dark",
@@ -17,7 +18,8 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "com.anonymous.beelinenavigator",
+      "package": "app.beeline.navigator",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#f7d742"
@@ -43,6 +45,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ee288c28-faa0-4bae-91d9-5afa87c575b2"
+      }
     }
   }
 }

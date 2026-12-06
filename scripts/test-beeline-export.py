@@ -47,6 +47,21 @@ class StandaloneExportTests(unittest.TestCase):
         self.assertIn("color: '#ffffff' }]}>PetitGPS", app)
         self.assertIn("color: '#9e9e9e' }]}>NAVEGADOR ESP32", app)
 
+    def test_workspace_source_is_eas_ready_for_updated_android_apk(self):
+        source = json.loads((ROOT / "artifacts/beeline-navigator/app.json").read_text())["expo"]
+        eas = json.loads((ROOT / "artifacts/beeline-navigator/eas.json").read_text())
+        self.assertEqual(source["owner"], "piposynco-team")
+        self.assertEqual(source["android"]["package"], "app.beeline.navigator")
+        self.assertEqual(source["android"]["versionCode"], 2)
+        self.assertEqual(
+            source["extra"]["eas"]["projectId"],
+            "ee288c28-faa0-4bae-91d9-5afa87c575b2",
+        )
+        self.assertEqual(eas["build"]["preview"]["distribution"], "internal")
+        self.assertEqual(eas["build"]["preview"]["android"]["buildType"], "apk")
+        template = json.loads((ROOT / "scripts/beeline-export/eas.json").read_text())
+        self.assertEqual(eas, template)
+
     def test_compass_route_sources_match_current_app(self):
         base = "modules/beeline-android/android/src/main/java/expo/modules/beeline/"
         files = [
