@@ -514,8 +514,8 @@ export default function HomeScreen() {
 
         <View style={[styles.connectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.connectionTop}>
-            <View style={[styles.bluetoothIcon, { backgroundColor: colors.secondary }]}>
-              <Feather name="bluetooth" size={19} color={colors.primary} />
+            <View style={[styles.bluetoothIcon, { backgroundColor: colors.accent }]}>
+              <Feather name="bluetooth" size={19} color={colors.accentForeground} />
             </View>
             <View style={styles.connectionCopy}>
               <Text style={[styles.cardEyebrow, { color: colors.mutedForeground }]}>DISPOSITIVO</Text>
@@ -545,12 +545,12 @@ export default function HomeScreen() {
             }}
             style={({ pressed }) => [
               styles.primaryAction,
-              { backgroundColor: colors.accent, opacity: pressed ? 0.75 : 1 },
+              { backgroundColor: colors.secondary, opacity: pressed ? 0.75 : 1 },
             ]}
             testID="ble-connect"
           >
-            <Feather name={isConnected ? 'bluetooth' : 'search'} size={16} color={colors.accentForeground} />
-            <Text style={[styles.primaryActionText, { color: colors.accentForeground }]}>
+            <Feather name={isConnected ? 'bluetooth' : 'search'} size={16} color={colors.secondaryForeground} />
+            <Text style={[styles.primaryActionText, { color: colors.secondaryForeground }]}>
               {isConnected ? 'Desconectar ESP32' : connectionState === 'searching' || connectionState === 'connecting' ? 'Procurando PetitGPS…' : 'Conectar PetitGPS-ESP32'}
             </Text>
           </Pressable>
@@ -582,10 +582,12 @@ export default function HomeScreen() {
 
         <View style={[styles.speedCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.speedReadout}>
-            <View>
-              <Text style={[styles.cardEyebrow, { color: colors.mutedForeground }]}>GPS · VELOCIDADE E RUMO</Text>
+            <View style={[styles.speedIcon, { backgroundColor: colors.accent }]}>
+              <Feather name="activity" size={19} color={colors.accentForeground} />
             </View>
-            <Feather name="activity" size={22} color={speedTracking ? colors.accent : colors.mutedForeground} />
+            <Text style={[styles.cardEyebrow, styles.speedTitle, { color: colors.mutedForeground }]}>
+              GPS · VELOCIDADE E RUMO
+            </Text>
           </View>
           <Text style={[styles.speedStatus, { color: speedError ? colors.destructive : colors.mutedForeground }]}>
             {speedError || (speedTracking
@@ -600,12 +602,12 @@ export default function HomeScreen() {
             onPress={() => void toggleSpeedTracking()}
             style={({ pressed }) => [
               styles.speedAction,
-              { backgroundColor: colors.accent, opacity: pressed ? 0.76 : 1 },
+              { backgroundColor: colors.secondary, opacity: pressed ? 0.76 : 1 },
             ]}
             testID="speed-tracking-toggle"
           >
-            <Feather name={speedTracking ? 'pause' : 'map-pin'} size={15} color={colors.accentForeground} />
-            <Text style={[styles.primaryActionText, { color: colors.accentForeground }]}>
+            <Feather name={speedTracking ? 'pause' : 'map-pin'} size={15} color={colors.secondaryForeground} />
+            <Text style={[styles.primaryActionText, { color: colors.secondaryForeground }]}>
               {speedTracking ? 'Parar GPS' : 'Ativar GPS: velocidade e rumo'}
             </Text>
           </Pressable>
@@ -692,7 +694,9 @@ const styles = StyleSheet.create({
   setupTitle: { fontSize: 13, fontFamily: 'Inter_600SemiBold' },
   setupDetail: { fontSize: 11, lineHeight: 15, fontFamily: 'Inter_400Regular' },
   speedCard: { borderWidth: 1, borderRadius: 17, padding: 14, marginTop: 8 },
-  speedReadout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  speedReadout: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  speedIcon: { width: 37, height: 37, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  speedTitle: { flex: 1 },
   speedStatus: { fontSize: 11, lineHeight: 16, fontFamily: 'Inter_400Regular', marginTop: 6 },
   speedAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12, minHeight: 42, paddingHorizontal: 12, marginTop: 11 },
   footer: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderTopWidth: 1, paddingTop: 14, marginTop: 20 },
