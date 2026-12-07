@@ -583,7 +583,7 @@ export default function HomeScreen() {
         <View style={[styles.speedCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.speedReadout}>
             <View style={[styles.speedIcon, { backgroundColor: colors.accent }]}>
-              <Feather name="activity" size={19} color={colors.accentForeground} />
+              <Feather name="compass" size={19} color={colors.accentForeground} />
             </View>
             <Text style={[styles.cardEyebrow, styles.speedTitle, { color: colors.mutedForeground }]}>
               GPS · VELOCIDADE E RUMO
