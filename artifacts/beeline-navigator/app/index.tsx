@@ -391,7 +391,12 @@ export default function HomeScreen() {
               <Text style={[styles.brandCaption, { color: '#9e9e9e' }]}>NAVEGADOR ESP32</Text>
             </View>
           </View>
-          <View style={[styles.previewPill, { backgroundColor: colors.accent }]}>
+          <View
+            style={[
+              styles.previewPill,
+              { backgroundColor: isConnected ? colors.accent : colors.secondary },
+            ]}
+          >
             <View
               accessibilityLabel={isConnected ? 'PetitGPS ESP32 conectado' : 'PetitGPS ESP32 desconectado'}
               style={[
@@ -401,12 +406,17 @@ export default function HomeScreen() {
                     ? colors.accentForeground
                     : connectionState === 'searching' || connectionState === 'connecting'
                       ? colors.primary
-                      : colors.destructive,
+                      : colors.mutedForeground,
                 },
               ]}
               testID="ble-status-indicator"
             />
-            <Text style={[styles.previewText, { color: colors.accentForeground }]}>
+            <Text
+              style={[
+                styles.previewText,
+                { color: isConnected ? colors.accentForeground : colors.mutedForeground },
+              ]}
+            >
               {BeeLineAndroid.available ? 'ANDROID' : 'BUILD NATIVA'}
             </Text>
           </View>
@@ -505,7 +515,7 @@ export default function HomeScreen() {
         <View style={[styles.connectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.connectionTop}>
             <View style={[styles.bluetoothIcon, { backgroundColor: colors.secondary }]}>
-              <Feather name="bluetooth" size={19} color={colors.mutedForeground} />
+              <Feather name="bluetooth" size={19} color={colors.primary} />
             </View>
             <View style={styles.connectionCopy}>
               <Text style={[styles.cardEyebrow, { color: colors.mutedForeground }]}>DISPOSITIVO</Text>
@@ -513,7 +523,7 @@ export default function HomeScreen() {
             </View>
             <View style={[styles.offlinePill, { backgroundColor: isConnected ? colors.accent : colors.secondary }]}>
               <Text style={[styles.offlineText, { color: isConnected ? colors.accentForeground : colors.mutedForeground }]}>
-                {isConnected ? 'CONECTADO' : connectionState === 'searching' || connectionState === 'connecting' ? 'BUSCANDO' : 'OFFLINE'}
+                {isConnected ? 'ONLINE' : connectionState === 'searching' || connectionState === 'connecting' ? 'BUSCANDO' : 'OFFLINE'}
               </Text>
             </View>
           </View>

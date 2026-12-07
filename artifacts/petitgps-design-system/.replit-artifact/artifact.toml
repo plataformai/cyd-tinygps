@@ -1,0 +1,19 @@
+kind = "design-system"
+previewPath = "/petitgps-design-system/"
+title = "PetitGPS Design System"
+description = "A portable visual system inspired by the PetitGPS navigation app and ESP32 display, with turquoise in place of the original yellow accent. Includes paired light/dark tokens, component guidance, and a preview for reuse in another project."
+version = "1.0.0"
+id = "artifacts/petitgps-design-system"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/petitgps-design-system/" ]
+localPort = 24546
+
+[services.development]
+run = "pnpm --filter @workspace/petitgps-design-system run dev"
+
+[services.env]
+PORT = "24546"
+BASE_PATH = "/petitgps-design-system/"

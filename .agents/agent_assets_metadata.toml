@@ -308,3 +308,17 @@ mtime_ms = 1796463876271
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/e4ac5dfc-f46b-48eb-9839-a719f225bcfb/e689f394-82fe-466d-8538-5afe308c2c3a"
 storage_version_token = "1796463889508966"
 content_type = "image/png"
+
+[[outputs]]
+id = "Z5EdlLVRRAnURdDheOFWD"
+uri = "file://generated-artifacts/to-delete/petitgps-design-system/petitgps-design-system.zip"
+type = "unspecified"
+title = "PetitGPS Design System — pacote ZIP"
+description = "Pacote independente de inspiração visual com tokens turquesa claro/escuro, guia, referências e cinco padrões de interface. O APK e o firmware não foram alterados."
+logical_id = "f3c18bbf-e95d-4446-8e04-b93c58e94d18"
+content_hash = "sha256:38be6ed6c331499a9f6803cebe6cff2126e1a381c72357b9f7e0536f1e40beae"
+size = 184929
+mtime_ms = 1796644942404
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:cbb07405-3e50-47af-a803-a8e5dd7f5d86/f3c18bbf-e95d-4446-8e04-b93c58e94d18/3b422c7f-4d29-48f7-872f-7be10a929b04"
+storage_version_token = "1796644952371921"
+content_type = "application/octet-stream"
