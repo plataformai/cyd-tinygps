@@ -97,7 +97,7 @@ export function ArrowCapturePanel() {
         testID="arrow-capture-open"
       >
         <View style={[styles.icon, { backgroundColor: colors.accent }]}>
-          <Feather name="navigation" size={17} color={colors.accentForeground} />
+          <Feather name="book-open" size={17} color={colors.accentForeground} />
         </View>
         <View style={styles.entryCopy}>
           <Text style={[styles.title, { color: colors.foreground }]}>Coletar setas do Maps</Text>
