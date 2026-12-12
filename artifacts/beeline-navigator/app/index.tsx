@@ -1,5 +1,6 @@
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -40,8 +41,14 @@ function turnIcon(maneuver: Turn['maneuver']) {
   return icons[maneuver] ?? 'help-circle-outline';
 }
 
+function KeepAwakeWhileActive() {
+  useKeepAwake('petitgps-foreground');
+  return null;
+}
+
 export default function HomeScreen() {
   const colors = useColors();
+  const [appIsActive, setAppIsActive] = useState(AppState.currentState === 'active');
   const [connectionState, setConnectionState] = useState('disconnected');
   const [connectionMessage, setConnectionMessage] = useState('Desconectado');
   const [notificationEnabled, setNotificationEnabled] = useState(false);
@@ -126,7 +133,9 @@ export default function HomeScreen() {
     void refreshNotifications();
     const interval = setInterval(() => void refreshNotifications(), 1500);
     const appStateSubscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refreshNotifications();
+      const isActive = state === 'active';
+      setAppIsActive(isActive);
+      if (isActive) void refreshNotifications();
     });
     return () => {
       clearInterval(interval);
@@ -374,6 +383,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      {Platform.OS === 'android' && appIsActive ? <KeepAwakeWhileActive /> : null}
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
