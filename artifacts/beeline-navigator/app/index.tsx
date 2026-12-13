@@ -248,14 +248,12 @@ export default function HomeScreen() {
         setHeading(null);
         lastSpeedFixAtRef.current = 0;
         lastCourseFixAtRef.current = 0;
-        await Promise.all([
-          BeeLineAndroid.writeCommand(makeSpeedCommand(null)),
-          BeeLineAndroid.writeCommand(makeHeadingCommand(null)),
-        ]);
-        return;
-      }
-      if (!isConnected) {
-        setSpeedError('Conecte ao PetitGPS-ESP32 antes de ativar a transmissão de velocidade.');
+        if (isConnected) {
+          await Promise.all([
+            BeeLineAndroid.writeCommand(makeSpeedCommand(null)),
+            BeeLineAndroid.writeCommand(makeHeadingCommand(null)),
+          ]);
+        }
         return;
       }
 
@@ -315,7 +313,7 @@ export default function HomeScreen() {
           distanceInterval: 0,
           foregroundService: {
             notificationTitle: 'PetitGPS atualizando GPS',
-            notificationBody: 'Velocidade e direção do deslocamento sendo enviadas à placa.',
+            notificationBody: 'Velocidade e rumo GPS atualizados pelo PetitGPS.',
             killServiceOnDestroy: false,
           },
         });
@@ -601,8 +599,12 @@ export default function HomeScreen() {
           </View>
           <Text style={[styles.speedStatus, { color: speedError ? colors.destructive : colors.mutedForeground }]}>
             {speedError || (speedTracking
-              ? 'GPS ativo; transmissão contínua para a placa.'
-              : 'Ative para enviar velocidade e rumo enquanto navega.')}
+              ? isConnected
+                ? 'GPS ativo; transmissão contínua para a placa.'
+                : 'GPS ativo; velocidade e rumo exibidos no app. Conecte a ESP32 para transmiti-los.'
+              : isConnected
+                ? 'Ative para enviar velocidade e rumo enquanto navega.'
+                : 'Ative para exibir velocidade e rumo no app; a ESP32 é opcional.')}
           </Text>
           <Text style={[styles.setupDetail, { color: colors.mutedForeground }]}>
             O rumo exige deslocamento a partir de 5,4 km/h e precisão GPS de até 35 m. Parado ou sem leitura confiável, aparece —.
