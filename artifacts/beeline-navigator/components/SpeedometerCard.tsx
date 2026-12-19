@@ -53,8 +53,6 @@ export function SpeedometerCard({ speedKmh, tripPercent }: SpeedometerCardProps)
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card }]} testID="speedometer-card">
-      <Text style={[styles.headerLabel, { color: colors.mutedForeground }]}>VELOCIDADE</Text>
-
       <View style={styles.gaugeWrap}>
         <Svg width={GAUGE_WIDTH} height={GAUGE_HEIGHT} viewBox={`0 0 ${GAUGE_WIDTH} ${GAUGE_HEIGHT}`}>
           <Path
@@ -206,12 +204,6 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     marginBottom: 18,
     overflow: 'hidden',
-  },
-  headerLabel: {
-    fontSize: 10,
-    fontFamily: 'Inter_700Bold',
-    letterSpacing: 1.25,
-    textAlign: 'center',
   },
   gaugeWrap: {
     alignItems: 'center',
