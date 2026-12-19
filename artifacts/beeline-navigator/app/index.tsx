@@ -1,6 +1,7 @@
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -29,6 +30,7 @@ import {
   updateTripProgress,
 } from '@/lib/trip-progress';
 import { ArrowCapturePanel } from '@/components/ArrowCapturePanel';
+import { LandscapeDashboard } from '@/components/LandscapeDashboard';
 import { ManeuverCatalogPanel } from '@/components/ManeuverCatalogPanel';
 import { SpeedometerCard } from '@/components/SpeedometerCard';
 import { type Maneuver, maneuvers } from '@/lib/maneuvers';
@@ -64,6 +66,8 @@ export default function HomeScreen() {
   const [operationError, setOperationError] = useState('');
   const [speedKmh, setSpeedKmh] = useState<number | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
+  const [lastValidHeading, setLastValidHeading] = useState<number | null>(null);
+  const [landscapeMode, setLandscapeMode] = useState(false);
   const [remainingMeters, setRemainingMeters] = useState<number | null>(null);
   const [tripPercent, setTripPercent] = useState<number | null>(null);
   const [speedTracking, setSpeedTracking] = useState(false);
@@ -209,6 +213,14 @@ export default function HomeScreen() {
   };
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const lock = landscapeMode
+      ? ScreenOrientation.OrientationLock.LANDSCAPE_LEFT
+      : ScreenOrientation.OrientationLock.PORTRAIT_UP;
+    void ScreenOrientation.lockAsync(lock).catch(() => undefined);
+  }, [landscapeMode]);
+
+  useEffect(() => {
     let mounted = true;
     if (Platform.OS !== 'android' || !BeeLineAndroid.available) return () => { mounted = false; };
     Location.hasStartedLocationUpdatesAsync(SPEED_TASK_NAME)
@@ -246,6 +258,7 @@ export default function HomeScreen() {
         lastSpeedFixAtRef.current = valid ? location.timestamp : 0;
         setSpeedKmh(nextSpeed);
         setHeading(course);
+        if (course !== null) setLastValidHeading(course);
         lastCourseFixAtRef.current = course === null ? 0 : location.timestamp;
         if (BeeLineAndroid.available && isConnected && !backgroundSpeedTaskRef.current) {
           void BeeLineAndroid.writeCommand(makeSpeedCommand(nextSpeed, location.timestamp)).catch(() => undefined);
@@ -397,6 +410,23 @@ export default function HomeScreen() {
     }
   };
 
+  if (landscapeMode) {
+    return (
+      <>
+        {Platform.OS === 'android' && appIsActive ? <KeepAwakeWhileActive /> : null}
+        <LandscapeDashboard
+          speedKmh={speedKmh}
+          heading={heading}
+          lastValidHeading={lastValidHeading}
+          remainingMeters={remainingMeters}
+          tripPercent={tripPercent}
+          liveTurn={liveTurn}
+          onExitLandscape={() => setLandscapeMode(false)}
+        />
+      </>
+    );
+  }
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       {Platform.OS === 'android' && appIsActive ? <KeepAwakeWhileActive /> : null}
@@ -406,7 +436,13 @@ export default function HomeScreen() {
         style={Platform.OS === 'web' ? styles.webScroll : undefined}
       >
         <View style={styles.topRow}>
-          <View style={styles.brand}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Abrir painel horizontal do PetitGPS"
+            onPress={() => setLandscapeMode(true)}
+            style={({ pressed }) => [styles.brand, { opacity: pressed ? 0.72 : 1 }]}
+            testID="brand-landscape-toggle"
+          >
             <Image
               source={require('@/assets/images/icon.png')}
               style={styles.brandMark}
@@ -416,7 +452,7 @@ export default function HomeScreen() {
               <Text style={[styles.brandName, { color: '#ffffff' }]}>PetitGPS</Text>
               <Text style={[styles.brandCaption, { color: '#9e9e9e' }]}>NAVEGADOR ESP32</Text>
             </View>
-          </View>
+          </Pressable>
           <View
             style={[
               styles.previewPill,

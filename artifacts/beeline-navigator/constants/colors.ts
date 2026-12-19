@@ -25,6 +25,7 @@ const night = {
   gaugeMarker: '#636563',
   gaugeNeedle: '#ffffff',
   progressIdle: '#424142',
+  compassCircle: '#b59621',
 };
 
 export default {
