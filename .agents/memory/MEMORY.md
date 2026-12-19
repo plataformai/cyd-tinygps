@@ -1,6 +1,0 @@
-- [Identidade PetitGPS](petitgps-brand.md) — usar PetitGPS nos nomes visíveis; preservar IDs Android e BLE estáveis.
-- [Diagnóstico físico PetitGPS](beeline-hardware.md) — preservar ST7789/BGR validado; alterações no display devem evitar regressões de orientação e pinagem.
-- [Distribuição Android PetitGPS](beeline-distribution.md) — preservar o app original; ZIP EAS independente, achatado e sem lockfiles.
-- [Origem da orientação](orientacao-gps.md) — a bússola representa o deslocamento GPS, não a posição física do celular.
-- [Escopo da mensageria](mensageria-escopo.md) — carro/moto, pt-BR, textos antes de assets; referência preservada e evidências separadas por fonte e superfície.
-- [Setas reais do Maps](maps-arrow-evidence.md) — reconhecer desenhos coletados sem adivinhar ícones desconhecidos; diagnóstico temporário removido a pedido.

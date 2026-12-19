@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "PetitGPS",
+    "slug": "beeline-navigator",
+    "version": "1.0.0",
+    "orientation": "default",
+    "owner": "piposynco-team",
+    "icon": "./assets/images/icon.png",
+    "scheme": "beeline-navigator",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#212021",
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#212021"
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "app.beeline.navigator",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#f7d742"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que o PetitGPS use a localização para calcular sua velocidade.",
+          "locationAlwaysAndWhenInUsePermission": "Permita que o PetitGPS atualize a velocidade durante a navegação, mesmo quando o Google Maps estiver aberto.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "./plugins/with-beeline-android"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ee288c28-faa0-4bae-91d9-5afa87c575b2"
+      }
+    }
+  }
+}
