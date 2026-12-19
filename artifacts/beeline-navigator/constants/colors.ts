@@ -21,6 +21,10 @@ const night = {
   destructiveForeground: '#000000',
   border: '#424242',
   input: '#424242',
+  gaugeIdleArc: '#7b6521',
+  gaugeMarker: '#636563',
+  gaugeNeedle: '#ffffff',
+  progressIdle: '#424142',
 };
 
 export default {

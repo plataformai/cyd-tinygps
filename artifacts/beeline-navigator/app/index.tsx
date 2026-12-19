@@ -23,8 +23,14 @@ import { makeNavigationCommand, parseMapsInstruction, type Turn } from '@/lib/na
 import { makeSpeedCommand } from '@/lib/speed';
 import { gpsCourse, makeHeadingCommand, courseLabel, formatRemainingDistance } from '@/lib/heading';
 import { SPEED_TASK_NAME } from '@/lib/speed-task';
+import {
+  initialTripProgressState,
+  tripProgressPercent,
+  updateTripProgress,
+} from '@/lib/trip-progress';
 import { ArrowCapturePanel } from '@/components/ArrowCapturePanel';
 import { ManeuverCatalogPanel } from '@/components/ManeuverCatalogPanel';
+import { SpeedometerCard } from '@/components/SpeedometerCard';
 import { type Maneuver, maneuvers } from '@/lib/maneuvers';
 import maneuverPreviews from '@/lib/maneuver-previews.json';
 
@@ -59,6 +65,7 @@ export default function HomeScreen() {
   const [speedKmh, setSpeedKmh] = useState<number | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   const [remainingMeters, setRemainingMeters] = useState<number | null>(null);
+  const [tripPercent, setTripPercent] = useState<number | null>(null);
   const [speedTracking, setSpeedTracking] = useState(false);
   const [speedError, setSpeedError] = useState('');
   const [iconTesting, setIconTesting] = useState(false);
@@ -67,17 +74,32 @@ export default function HomeScreen() {
   const sentInstructionRef = useRef('');
   const lastSpeedFixAtRef = useRef(0);
   const lastCourseFixAtRef = useRef(0);
+  const tripProgressRef = useRef(initialTripProgressState());
   const isConnected = connectionState === 'connected';
   const notificationNotParsed = mapsReadState === 'unsupported';
   const notificationNotReceived = mapsReadState === 'missing';
+
+  const applyRouteRemaining = useCallback((meters: number | null, now = Date.now()) => {
+    const available = meters !== null && Number.isFinite(meters) && meters >= 0;
+    const nextMeters = available ? meters : null;
+    setRemainingMeters(nextMeters);
+    tripProgressRef.current = updateTripProgress(
+      tripProgressRef.current,
+      nextMeters ?? 0,
+      available,
+      now,
+    );
+    setTripPercent(tripProgressPercent(tripProgressRef.current, nextMeters ?? 0, available));
+  }, []);
 
   const refreshNotifications = useCallback(async () => {
     if (!BeeLineAndroid.available) return;
     try {
       const enabled = await BeeLineAndroid.isNotificationAccessEnabled();
       setNotificationEnabled(enabled);
+      const now = Date.now();
       const route = enabled ? await BeeLineAndroid.getRouteSummary() : null;
-      setRemainingMeters(route && route.validUntil > Date.now() ? route.remainingMeters : null);
+      applyRouteRemaining(route && route.validUntil > now ? route.remainingMeters : null, now);
       if (!enabled) {
         lastNotificationRef.current = '';
         setMapsReadState('disabled');
@@ -107,11 +129,11 @@ export default function HomeScreen() {
         ? `Instrução recebida do Maps às ${new Date(notification.postedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
         : 'O Maps publicou uma notificação sem manobra compatível.');
     } catch (error) {
-      setRemainingMeters(null);
+      applyRouteRemaining(null);
       setMapsReadState('error');
       setOperationError(error instanceof Error ? error.message : 'Falha ao ler notificações do Android.');
     }
-  }, []);
+  }, [applyRouteRemaining]);
 
   useEffect(() => {
     const subscription = BeeLineAndroid.available
@@ -429,6 +451,8 @@ export default function HomeScreen() {
             </Text>
           </View>
         </View>
+
+        <SpeedometerCard speedKmh={speedKmh} tripPercent={tripPercent} />
 
         <View style={styles.turnHeader}>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>PRÓXIMA INSTRUÇÃO</Text>
