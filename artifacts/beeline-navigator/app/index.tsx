@@ -74,6 +74,7 @@ export default function HomeScreen() {
   const sentInstructionRef = useRef('');
   const lastSpeedFixAtRef = useRef(0);
   const lastCourseFixAtRef = useRef(0);
+  const backgroundSpeedTaskRef = useRef(false);
   const tripProgressRef = useRef(initialTripProgressState());
   const isConnected = connectionState === 'connected';
   const notificationNotParsed = mapsReadState === 'unsupported';
@@ -209,72 +210,83 @@ export default function HomeScreen() {
 
   useEffect(() => {
     let mounted = true;
-    if (Platform.OS !== 'android') return () => { mounted = false; };
-
+    if (Platform.OS !== 'android' || !BeeLineAndroid.available) return () => { mounted = false; };
     Location.hasStartedLocationUpdatesAsync(SPEED_TASK_NAME)
       .then((started) => {
-        if (mounted) setSpeedTracking(started);
+        if (!mounted) return;
+        backgroundSpeedTaskRef.current = started;
+        if (started) setSpeedTracking(true);
       })
       .catch(() => undefined);
+    return () => { mounted = false; };
+  }, []);
 
+  useEffect(() => {
+    let mounted = true;
     let subscription: Location.LocationSubscription | undefined;
-    if (speedTracking) {
-      const staleCheck = setInterval(() => {
-        if (Date.now() - lastSpeedFixAtRef.current > 10_000) setSpeedKmh(null);
-        if (Date.now() - lastCourseFixAtRef.current > 5000) setHeading(null);
-      }, 1000);
-      Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.High, timeInterval: 1000, distanceInterval: 0 },
-        (location) => {
-          const fresh = Date.now() - location.timestamp <= 10_000;
-          const metersPerSecond = location.coords.speed;
-          const valid = fresh && metersPerSecond !== null && metersPerSecond >= 0;
-          lastSpeedFixAtRef.current = valid ? location.timestamp : 0;
-          setSpeedKmh(valid ? metersPerSecond * 3.6 : null);
-          const course = gpsCourse(location);
-          setHeading(course);
-          lastCourseFixAtRef.current = course === null ? 0 : location.timestamp;
-        },
-      ).then((watcher) => {
-        if (mounted) subscription = watcher;
-        else watcher.remove();
-      }).catch((error: unknown) => {
-        setSpeedError(error instanceof Error ? error.message : 'Não foi possível ler a velocidade do GPS.');
-      });
+    if (!speedTracking) {
       return () => {
         mounted = false;
-        clearInterval(staleCheck);
-        subscription?.remove();
       };
     }
 
+    const staleCheck = setInterval(() => {
+      if (Date.now() - lastSpeedFixAtRef.current > 10_000) setSpeedKmh(null);
+      if (Date.now() - lastCourseFixAtRef.current > 5000) setHeading(null);
+    }, 1000);
+
+    Location.watchPositionAsync(
+      { accuracy: Location.Accuracy.High, timeInterval: 1000, distanceInterval: 0 },
+      (location) => {
+        const fresh = Date.now() - location.timestamp <= 10_000;
+        const metersPerSecond = location.coords.speed;
+        const valid = fresh && metersPerSecond !== null && metersPerSecond >= 0;
+        const nextSpeed = valid ? metersPerSecond * 3.6 : null;
+        const course = gpsCourse(location);
+        lastSpeedFixAtRef.current = valid ? location.timestamp : 0;
+        setSpeedKmh(nextSpeed);
+        setHeading(course);
+        lastCourseFixAtRef.current = course === null ? 0 : location.timestamp;
+        if (BeeLineAndroid.available && isConnected && !backgroundSpeedTaskRef.current) {
+          void BeeLineAndroid.writeCommand(makeSpeedCommand(nextSpeed, location.timestamp)).catch(() => undefined);
+          void BeeLineAndroid.writeCommand(makeHeadingCommand(course, location.timestamp)).catch(() => undefined);
+        }
+      },
+    ).then((watcher) => {
+      if (mounted) subscription = watcher;
+      else watcher.remove();
+    }).catch((error: unknown) => {
+      setSpeedError(error instanceof Error ? error.message : 'Não foi possível ler a velocidade do GPS.');
+      setSpeedTracking(false);
+    });
+
     return () => {
       mounted = false;
+      clearInterval(staleCheck);
       subscription?.remove();
     };
-  }, [speedTracking]);
+  }, [speedTracking, isConnected]);
 
   const toggleSpeedTracking = async () => {
-    if (Platform.OS !== 'android' || !BeeLineAndroid.available) {
-      setSpeedError('A captura GPS e o envio BLE precisam de uma build nativa Android.');
-      return;
-    }
     setSpeedError('');
     try {
       if (speedTracking) {
-        if (await Location.hasStartedLocationUpdatesAsync(SPEED_TASK_NAME)) {
-          await Location.stopLocationUpdatesAsync(SPEED_TASK_NAME);
+        if (Platform.OS === 'android' && BeeLineAndroid.available) {
+          if (await Location.hasStartedLocationUpdatesAsync(SPEED_TASK_NAME)) {
+            await Location.stopLocationUpdatesAsync(SPEED_TASK_NAME);
+          }
         }
+        backgroundSpeedTaskRef.current = false;
         setSpeedTracking(false);
         setSpeedKmh(null);
         setHeading(null);
         lastSpeedFixAtRef.current = 0;
         lastCourseFixAtRef.current = 0;
-        if (isConnected) {
+        if (BeeLineAndroid.available && isConnected) {
           await Promise.all([
             BeeLineAndroid.writeCommand(makeSpeedCommand(null)),
             BeeLineAndroid.writeCommand(makeHeadingCommand(null)),
-          ]);
+          ]).catch(() => undefined);
         }
         return;
       }
@@ -282,7 +294,7 @@ export default function HomeScreen() {
       const foreground = await Location.requestForegroundPermissionsAsync();
       if (!foreground.granted) {
         setSpeedError('Permita o acesso à localização durante o uso para ler a velocidade.');
-        if (!foreground.canAskAgain) {
+        if (Platform.OS !== 'web' && !foreground.canAskAgain) {
           Alert.alert(
             'Localização bloqueada',
             'Habilite a permissão de localização nas configurações do PetitGPS.',
@@ -295,51 +307,35 @@ export default function HomeScreen() {
         return;
       }
 
-      const background = await Location.requestBackgroundPermissionsAsync();
-      if (!background.granted) {
-        Alert.alert(
-          'Permissão de localização necessária',
-          'Para manter a velocidade atualizada enquanto o Google Maps estiver aberto, permita localização em segundo plano nas configurações do Android.',
-          [
-            { text: 'Agora não', style: 'cancel' },
-            { text: 'Abrir configurações', onPress: () => Linking.openSettings().catch(() => undefined) },
-          ],
-        );
-        setSpeedError('A localização em segundo plano não foi autorizada.');
-        return;
-      }
-
-      if (Number(Platform.Version) >= 33) {
-        const notificationPermission = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-        );
-        if (notificationPermission !== PermissionsAndroid.RESULTS.GRANTED) {
-          setSpeedError('Permita notificações para o Android manter o serviço GPS visível.');
-          Alert.alert(
-            'Notificação necessária',
-            'Permita as notificações do PetitGPS para manter visível o serviço de localização em segundo plano.',
-            [
-              { text: 'Agora não', style: 'cancel' },
-              { text: 'Abrir configurações', onPress: () => Linking.openSettings().catch(() => undefined) },
-            ],
+      let backgroundStarted = false;
+      if (Platform.OS === 'android' && BeeLineAndroid.available) {
+        const background = await Location.requestBackgroundPermissionsAsync().catch(() => ({ granted: false }));
+        let notificationsGranted = true;
+        if (background.granted && Number(Platform.Version) >= 33) {
+          const notificationPermission = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
           );
-          return;
+          notificationsGranted = notificationPermission === PermissionsAndroid.RESULTS.GRANTED;
+        }
+        if (background.granted && notificationsGranted) {
+          const alreadyStarted = await Location.hasStartedLocationUpdatesAsync(SPEED_TASK_NAME);
+          if (!alreadyStarted) {
+            await Location.startLocationUpdatesAsync(SPEED_TASK_NAME, {
+              accuracy: Location.Accuracy.High,
+              timeInterval: 1000,
+              distanceInterval: 0,
+              foregroundService: {
+                notificationTitle: 'PetitGPS atualizando GPS',
+                notificationBody: 'Velocidade e rumo GPS atualizados pelo PetitGPS.',
+                killServiceOnDestroy: false,
+              },
+            });
+          }
+          backgroundStarted = true;
         }
       }
 
-      const alreadyStarted = await Location.hasStartedLocationUpdatesAsync(SPEED_TASK_NAME);
-      if (!alreadyStarted) {
-        await Location.startLocationUpdatesAsync(SPEED_TASK_NAME, {
-          accuracy: Location.Accuracy.High,
-          timeInterval: 1000,
-          distanceInterval: 0,
-          foregroundService: {
-            notificationTitle: 'PetitGPS atualizando GPS',
-            notificationBody: 'Velocidade e rumo GPS atualizados pelo PetitGPS.',
-            killServiceOnDestroy: false,
-          },
-        });
-      }
+      backgroundSpeedTaskRef.current = backgroundStarted;
       setSpeedTracking(true);
     } catch (error) {
       setSpeedError(error instanceof Error ? error.message : 'Não foi possível iniciar a captura de velocidade.');
