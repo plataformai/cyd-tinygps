@@ -3,7 +3,7 @@
     "name": "PetitGPS",
     "slug": "beeline-navigator",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "owner": "piposynco-team",
     "icon": "./assets/images/icon.png",
     "scheme": "beeline-navigator",

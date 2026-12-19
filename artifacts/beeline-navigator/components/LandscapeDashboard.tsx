@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Polygon, Text as SvgText } from 'react-native-svg';
 import { SpeedometerGauge, TripProgressBar } from '@/components/SpeedometerCard';
@@ -47,13 +47,28 @@ export function LandscapeDashboard({
   onExitLandscape,
 }: LandscapeDashboardProps) {
   const colors = useColors();
+  const { width, height } = useWindowDimensions();
+  const needsManualRotation = height > width;
   const activeHeading = heading !== null && Number.isFinite(heading) ? heading : null;
   const displayedHeading = activeHeading ?? lastValidHeading;
   const showingRememberedOnly = activeHeading === null && lastValidHeading !== null;
   const previewUri = liveTurn ? (maneuverPreviews as Record<string, string>)[liveTurn.maneuver] : undefined;
 
-  return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} testID="landscape-dashboard">
+  const dashboardContent = (
+    <View
+      style={[
+        styles.board,
+        { backgroundColor: colors.background },
+        needsManualRotation
+          ? {
+              width: height,
+              height: width,
+              transform: [{ rotate: '90deg' }],
+            }
+          : styles.boardFull,
+      ]}
+      testID="landscape-dashboard"
+    >
       <View style={styles.topBar}>
         <Pressable
           accessibilityRole="button"
@@ -216,6 +231,20 @@ export function LandscapeDashboard({
       <View style={styles.progressFooter}>
         <TripProgressBar tripPercent={tripPercent} height={24} />
       </View>
+    </View>
+  );
+
+  if (needsManualRotation) {
+    return (
+      <View style={[styles.rotatedHost, { backgroundColor: colors.background }]}>
+        {dashboardContent}
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      {dashboardContent}
     </SafeAreaView>
   );
 }
@@ -223,10 +252,21 @@ export function LandscapeDashboard({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
+  },
+  rotatedHost: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  board: {
     paddingHorizontal: 14,
-    paddingTop: 6,
+    paddingTop: 10,
     paddingBottom: 10,
     justifyContent: 'space-between',
+  },
+  boardFull: {
+    flex: 1,
   },
   topBar: {
     flexDirection: 'row',
